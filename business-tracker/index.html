@@ -126,6 +126,7 @@ svg{display:block}
 .tbadge{display:inline-block;margin-top:5px;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--fill2);color:var(--text2);letter-spacing:0;white-space:nowrap}
 .tbadge.sig{color:var(--green);background:color-mix(in srgb,var(--green-t) 15%,transparent)}
 .tbadge.small{color:var(--orange);background:color-mix(in srgb,var(--orange) 12%,transparent)}
+.tbadge.bad{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
 #syncBtn{color:var(--text2)}
 #syncBtn i{position:absolute;right:4px;bottom:5px;width:9px;height:9px;border-radius:50%;background:var(--text3);box-shadow:0 0 0 2px var(--bg);transition:background-color .3s ease}
 #syncBtn[data-s="idle"] i{background:var(--green-t)}
@@ -311,6 +312,18 @@ svg{display:block}
 .fn-x{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--fill2);border:0;border-radius:12px;padding:10px 12px;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .fn-x span{font-size:12px;color:var(--text2)}
 .fn-x b{font-size:17px;font-weight:600}
+.chg-hero{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:var(--fill2)}
+.chg-hero .nm{width:100%;font-size:12px;color:var(--text2)}
+.chg-hero b{font-size:20px;font-weight:600}
+.chg-rel{font-size:12px;color:var(--text2);margin-left:4px}
+.ttable tr.tgt td:first-child div{font-weight:600}
+.ttable .tv{white-space:nowrap}
+.ctable td,.ctable th{padding-left:5px;padding-right:5px}
+.ctable td:first-child{min-width:0;font-size:14px}
+.ctable .tv{font-size:15px}
+.ctable td:last-child,.ctable th:last-child{padding-right:0}
+.ctable td:last-child .d{white-space:nowrap}
+.ctable td:last-child .chg-rel{display:block;margin:3px 0 0}
 .fn-split{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--text2);margin-top:6px}
 .fn-split span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .fn-split span>i{width:8px;height:8px;border-radius:50%}
@@ -625,12 +638,22 @@ const I18N = {
     'term.contacted':'Contact rate','term.opened':'Open rate','term.replied':'Response rate','term.meeting':'Booking rate',
     'term.proposal':'Offer rate','term.won':'Close rate',
 
-    'mv.tabMetrics':'Metrics','mv.tabTests':'A/B tests',
+    'mv.tabMetrics':'Metrics','mv.tabTests':'A/B tests','mv.tabChanges':'Changes',
     'f.units':'Units sold','fh.units':'Leave empty when each client bought one (it then equals clients won)',
     'f.sold':'Contract value sold','fh.sold':'Full value of the deals closed that day, paid now or later. Leave empty when they paid in full.',
     'm.cashPct':'% cash collected','mf.cashPct':'New-client revenue ÷ Contract value sold','m.units':'Units sold','mf.units':'',
     'md.cashPct':'How much of what you sold you collected up front. Hormozi: the more cash you collect now, the more you can spend to get the next client.',
     'md.units':'How many units you sold. Equals clients won unless you log units sold.',
+    'ch.new':'Log a change','ch.edit':'Edit change','ch.date':'Date changed','ch.name':'What changed','ch.namePh':'e.g. new opener that compliments their photos',
+    'ch.metric':'Metric it should move','ch.none':'Not set','ch.note':'Details','ch.notePh':'Optional: old version vs new version',
+    'ch.delete':'Delete change','ch.delQ':'Delete this change? Your logged numbers stay as they are.','ch.deleted':'Change deleted',
+    'ch.empty.h':'Change one thing, see what it did',
+    'ch.empty.p':'Log the day you change a detail, like your opener, your offer or a follow-up step. Pulse compares the days before with the days after, step by step, so you know whether it fixed your constraint.',
+    'ch.before':'Before','ch.after':'After','ch.change':'Change','ch.target':'Target','ch.span':'{a} days before vs {b} days after','ch.untilNext':'after stops at the next change',
+    'ch.noAfter':'Nothing logged since this change yet.','ch.noBefore':'Nothing logged before this change, so there is nothing to compare with.',
+    'ch.better':'Better · 95% confidence','ch.worse':'Worse · 95% confidence','ch.tie':'No clear change yet','ch.perDay':'/ day',
+    'ch.foot':'Before = the same number of days right before the change (at least 7, never before the previous change). After = from the change to today, or to the next change, so each change is measured on its own. Counts are per day so different lengths compare fairly. Rates get a verdict with a two-proportion z-test (95% confidence) once both sides have at least 30 in the base number. A/B test numbers are left out.',
+    'hz.changes':'Fix the constraint one change at a time. Log it, then watch the step it should move.',
     'kp.shared':'The cards and their order are the same in every industry.',
     'tv.new':'New test','tv.edit':'Edit test','tv.name':'Name','tv.namePh':'e.g. Email opener',
     'tv.variants':'Variants','tv.variantPh':'e.g. Compliment opener','tv.addVariant':'Add variant',
@@ -878,12 +901,22 @@ const I18N = {
     'term.contacted':'触达率','term.opened':'打开率','term.replied':'回复率','term.meeting':'约见率',
     'term.proposal':'Offer 率','term.won':'成交率',
 
-    'mv.tabMetrics':'指标','mv.tabTests':'A/B 测试',
+    'mv.tabMetrics':'指标','mv.tabTests':'A/B 测试','mv.tabChanges':'改动',
     'f.units':'卖出件数','fh.units':'每个客户只买一件就不用填（这时等于成交数）',
     'f.sold':'成交总额','fh.sold':'当天成交的合同总额，包括之后才收的分期。全额已收就不用填。',
     'm.cashPct':'% 现金回收','mf.cashPct':'新客户收入 ÷ 成交总额','m.units':'卖出件数','mf.units':'',
     'md.cashPct':'卖出去的钱有多少是马上收到的。Hormozi：现在收到的现金越多，你就越有本钱去拿下一个客户。',
     'md.units':'卖出了多少件。没有填卖出件数时，就等于成交数。',
+    'ch.new':'记录一个改动','ch.edit':'编辑改动','ch.date':'哪天改的','ch.name':'改了什么','ch.namePh':'例如：开场白改成先夸他们的照片',
+    'ch.metric':'想改善的指标','ch.none':'不指定','ch.note':'细节','ch.notePh':'选填：旧版本和新版本分别是什么',
+    'ch.delete':'删除这个改动','ch.delQ':'删除这个改动？已记录的数据不受影响。','ch.deleted':'已删除改动',
+    'ch.empty.h':'改一个细节，看它带来什么',
+    'ch.empty.p':'每次改了流程里的一个细节（开场白、offer、跟进的某一步），就记下哪天改了什么。Pulse 会一步一步比较改之前和改之后，你就知道有没有解决掉 constraint。',
+    'ch.before':'改之前','ch.after':'改之后','ch.change':'变化','ch.target':'目标','ch.span':'改之前 {a} 天 vs 改之后 {b} 天','ch.untilNext':'改之后算到下一个改动为止',
+    'ch.noAfter':'改动之后还没有记录。','ch.noBefore':'改动之前没有记录，没有东西可以比较。',
+    'ch.better':'明显变好 · 95% 置信','ch.worse':'明显变差 · 95% 置信','ch.tie':'还看不出差别','ch.perDay':'/ 天',
+    'ch.foot':'改之前 = 改动前紧挨着的同样天数（至少 7 天，不会早于上一个改动）。改之后 = 从改动那天到今天，或到下一个改动为止，所以每个改动都单独计算。数量按每天平均，天数不同也能公平比较。转化率在两边的基数都至少 30 时，用双比例 z 检验（95% 置信）下结论。A/B 测试的数据不算在内。',
+    'hz.changes':'一次只改一个地方来解决 constraint。记下来，再看它该推动的那一步有没有变。',
     'kp.shared':'六个格子和顺序在所有行业都一样。',
     'tv.new':'新建测试','tv.edit':'编辑测试','tv.name':'名称','tv.namePh':'例如：开场白',
     'tv.variants':'版本','tv.variantPh':'例如：赞美式开场','tv.addVariant':'添加版本',
@@ -1035,7 +1068,7 @@ function cleanItems(list, cats) {
   return out;
 }
 const DEFAULT_STAGES = ['leads', 'contacted', 'opened', 'replied', 'meeting', 'proposal', 'won'];
-const DATA_FV = 8;   // data format version; the server refuses pushes from pages that write an older one (3: positive replies, 4: referrals, 5: negative replies, 6: industries, 7: named cost items, 8: named revenue items)
+const DATA_FV = 9;   // data format version; the server refuses pushes from pages that write an older one (3: positive replies, 4: referrals, 5: negative replies, 6: industries, 7: named cost items, 8: named revenue items, 9: change log, units sold, contract value sold)
 /* positive ("pos"), referral ("ref": "talk to our manager") and negative ("neg") replies are logged as
    parts of the "replied" stage; whatever is left over is unclassified */
 const POS = 'pos', REF = 'ref', NEG = 'neg', SPLIT = [POS, REF, NEG];
@@ -1050,8 +1083,8 @@ function defaultDB() {
     // hz* = Hormozi mode (on unless turned off), r100 = Rule of 100 daily target; old pages keep unknown settings keys
     settings: { lang: null, currency: '$', theme: 'auto', biz: '', startCust: 0, lifeCap: 36, hz: true, r100: 100, r100Stage: '', r100Wknd: true },
     stages: DEFAULT_STAGES.map(id => ({ id })),
-    entries: [], goals: [], custom: [], tests: [], names: {},
-    fv: DATA_FV, su: 0, setu: 0, nu: 0, del: { e: {}, g: {}, c: {}, t: {}, w: {} }, ws: {}
+    entries: [], goals: [], custom: [], tests: [], changes: [], names: {},
+    fv: DATA_FV, su: 0, setu: 0, nu: 0, del: { e: {}, g: {}, c: {}, t: {}, h: {}, w: {} }, ws: {}
   };
 }
 /* Industries. The stored document (ROOT) is the first industry, exactly as before, plus "ws": the other
@@ -1110,6 +1143,10 @@ function normalize(d, isWs) {
     tests: (d.tests || []).filter(x => x && x.id && Array.isArray(x.variants)).map(x => ({
       id: String(x.id), name: String(x.name || ''), u: +x.u || 0,
       variants: x.variants.filter(v => v && v.id).map(v => ({ id: String(v.id), name: String(v.name || '') }))
+    })),
+    changes: (d.changes || []).filter(x => x && x.id && /^\d{4}-\d{2}-\d{2}$/.test(x.date)).map(x => ({
+      id: String(x.id), date: x.date, name: String(x.name || '').slice(0, 80), note: String(x.note || '').slice(0, 300),
+      metric: x.metric ? String(x.metric) : '', u: +x.u || 0
     })),
     goals: (d.goals || []).filter(g => g && g.metric).map(g => ({
       id: String(g.id || uid()), metric: String(g.metric), u: +g.u || 0,
@@ -1197,7 +1234,7 @@ function addIndustry(name) {
   ROOT.ws[id] = normalize({
     settings: { ...DB.settings, ind: name, startCust: 0, lang: null, theme: null },
     stages: DB.stages.map(s => ({ ...s })), names: { ...(DB.names || {}) },
-    custom: DB.custom.map(c => ({ ...c, u: now })), entries: [], goals: [], tests: [],
+    custom: DB.custom.map(c => ({ ...c, u: now })), entries: [], goals: [], tests: [], changes: [],
     c: now, su: now, setu: now, nu: now, fv: DATA_FV
   }, true);
   commit();
@@ -2971,8 +3008,9 @@ function setQuick(stageId, value, date = UI.quick, qv = variantById(UI.qv) ? UI.
 /* ---- Metrics ---- */
 function viewMetrics() {
   const head = `<h1 class="lt">${esc(t('mv.title'))}</h1><p class="sub">${esc(bizLine())}</p>
-    <div class="mview" data-mount="seg:mview"></div><div data-mount="period"></div>`;
+    <div class="mview" data-mount="seg:mview"></div>${UI.mview === 'changes' ? '' : '<div data-mount="period"></div>'}`;
   if (UI.mview === 'tests') return head + viewTests();
+  if (UI.mview === 'changes') return head + viewChanges();
   const r = curRange(), p = prevRange(), c = ctxFor(r.from, r.to), pc = p && ctxFor(p.from, p.to);
   const groups = [...(hzOn() ? ['hz'] : []), 'funnel', 'acq', 'money', 'ret', 'custom', 'inputs'];
   let i = 0;
@@ -3044,6 +3082,119 @@ function viewTests() {
     <div style="text-align:center;margin-top:18px"><button class="btn sec" data-act="newtest">${icon('plus', 2.4)}${esc(t('tv.new'))}</button></div>
     <p class="gf" style="margin-top:16px">${esc(t('tv.foot'))}</p>
     ${hzOn() ? quoteCardHTML('tests', 'to', { style: 'margin-top:14px' }) : ''}`;
+}
+
+/* ---- change log: what changed on which day, measured before vs after ---- */
+/* after = the change day to today, or to the day before the next change (one variable at a time);
+   before = the same number of days right before it (at least 7), never earlier than the previous change */
+function changeWindows(ch) {
+  const td = today(), dates = DB.changes.map(x => x.date);
+  const later = dates.filter(d => d > ch.date).sort()[0], earlier = dates.filter(d => d < ch.date).sort().pop();
+  const aFrom = ch.date, aTo = later ? addDays(later, -1) : td, aEnd = aTo < td ? aTo : td;
+  const aDays = aEnd >= aFrom ? daysBetween(aFrom, aEnd) + 1 : 0;
+  const bTo = addDays(ch.date, -1);
+  let bFrom = addDays(ch.date, -Math.max(aDays, 7));
+  if (earlier && bFrom < earlier) bFrom = earlier;
+  const fd = firstDate(); if (fd && bFrom < fd) bFrom = fd;
+  const bDays = bTo >= bFrom ? daysBetween(bFrom, bTo) + 1 : 0;
+  return { aFrom, aEnd, aDays, bFrom, bTo, bDays, later };
+}
+/* metrics a change can be judged on: rates and counts of the period itself, not the 90-day unit numbers */
+const changeMetricOk = m => !m.unit && m.group !== 'hz';
+function changeRows(ch, B, A) {
+  const st = DB.stages, rows = [], seen = new Set();
+  const push = r => { if (!seen.has(r.key) && MX[r.key]) { seen.add(r.key); rows.push(r); } };
+  if (ch.metric && MX[ch.metric]) push({ key: ch.metric, tgt: true, ...(ch.metric.startsWith('conv:') ? rateOf(ch.metric) : {}) });
+  for (let i = 1; i < st.length; i++) {
+    const a = st[i - 1].id, b = st[i].id;
+    if (B.S[a] > 0 || A.S[a] > 0) push({ key: 'conv:' + b, a, b });
+    if (b === 'replied' && MX.posRate && (B.S._pa > 0 || A.S._pa > 0) && (B.S.pos > 0 || A.S.pos > 0)) push({ key: 'posRate', a: '_pa', b: POS });
+  }
+  for (const k of ['cashPct', 'units', 'revenue', 'cac', 'avgDeal']) push({ key: k });
+  return rows;
+  function rateOf(key) { const i = st.findIndex(s => 'conv:' + s.id === key); return i > 0 ? { a: st[i - 1].id, b: st[i].id } : {}; }
+}
+function changeCard(ch) {
+  const w = changeWindows(ch), m = MX[ch.metric];
+  const head = `<div class="srow"><b class="tt1">${esc(ch.name)}</b><span class="sp"></span><button class="link" data-open="change:${esc(ch.id)}">${esc(t('edit'))}</button></div>
+    <div class="small muted" style="margin-top:2px">${esc(fmtDayLong(ch.date))}${m ? ' · ' + esc(t('ch.target')) + ': ' + esc(m.name()) : ''}</div>
+    ${ch.note ? `<p class="small" style="margin:8px 0 0;white-space:pre-wrap">${esc(ch.note)}</p>` : ''}`;
+  const B = w.bDays ? ctxFor(w.bFrom, w.bTo, true) : null, A = w.aDays ? ctxFor(w.aFrom, w.aEnd, true) : null;
+  if (!B || !B.n) return `<div class="card test">${head}<p class="small muted" style="margin:10px 0 2px">${esc(t('ch.noBefore'))}</p></div>`;
+  if (!A || !A.n) return `<div class="card test">${head}<p class="small muted" style="margin:10px 0 2px">${esc(t('ch.noAfter'))}</p></div>`;
+  const val = (mm, c, days) => { const v = mm.calc(c); return v != null && mm.additive ? v / days : v; };
+  const shown = (mm, v) => fmtVal(v, mm.additive && mm.fmt !== 'money' ? 'num1' : mm.fmt) + (mm.additive ? ' ' + t('ch.perDay') : '');
+  const rel = (b, a) => b > 0 && a != null ? `<span class="chg-rel">${a >= b ? '+' : '−'}${fmtNum(Math.abs((a - b) / b * 100), 0)}%</span>` : '';
+  const rows = changeRows(ch, B, A);
+  const body = rows.map(r => {
+    const mm = MX[r.key], vb = val(mm, B, w.bDays), va = val(mm, A, w.aDays);
+    let badge = '';
+    if (r.a) {
+      const nb = B.S[r.a], na = A.S[r.a];
+      if (Math.min(nb, na) < 30) badge = `<span class="tbadge small">${esc(t('tv.small'))}</span>`;
+      else if (zScore(B.S[r.b], nb, A.S[r.b], na) >= 1.96) badge = (va > vb) === (mm.better !== 'down') ? `<span class="tbadge sig">${esc(t('ch.better'))}</span>` : `<span class="tbadge bad">${esc(t('ch.worse'))}</span>`;
+      else badge = `<span class="tbadge">${esc(t('ch.tie'))}</span>`;
+    }
+    const sub = (c) => r.a ? `<div class="tsub num">${fmtNum(c.S[r.b])} / ${fmtNum(c.S[r.a])}</div>` : '';
+    const cell = v => fmtVal(v, mm.additive && mm.fmt !== 'money' ? 'num1' : mm.fmt);   // per-day units go in the label so numbers stay on one line
+    return `<tr class="${r.tgt ? 'tgt' : ''}"><td><div>${esc(mm.name())}${mm.additive ? `<span class="tsub"> ${esc(t('ch.perDay'))}</span>` : ''}</div>${badge}</td>
+      <td><div class="num tv">${esc(cell(vb))}</div>${sub(B)}</td><td><div class="num tv">${esc(cell(va))}</div>${sub(A)}</td>
+      <td>${deltaHTML(delta(va, vb, mm.fmt, mm.better))}${mm.fmt === 'pct' ? rel(vb, va) : ''}</td></tr>`;
+  }).join('');
+  let hero = '';
+  if (m && changeMetricOk(m)) {
+    const vb = val(m, B, w.bDays), va = val(m, A, w.aDays);
+    hero = `<div class="chg-hero"><span class="nm">${esc(m.name())}</span><b class="num">${esc(shown(m, vb))} → ${esc(shown(m, va))}</b>${deltaHTML(delta(va, vb, m.fmt, m.better))}${m.fmt === 'pct' ? rel(vb, va) : ''}</div>`;
+  }
+  return `<div class="card test">${head}${hero}
+    <div class="small muted" style="margin:10px 0 4px">${esc(t('ch.span', { a: w.bDays, b: w.aDays }))}${w.later ? ' · ' + esc(t('ch.untilNext')) : ''}</div>
+    <div class="tscroll"><table class="ttable ctable"><thead><tr><th></th><th>${esc(t('ch.before'))}</th><th>${esc(t('ch.after'))}</th><th>${esc(t('ch.change'))}</th></tr></thead>
+    <tbody>${body}</tbody></table></div></div>`;
+}
+function viewChanges() {
+  const list = (DB.changes || []).slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.u || 0) - (a.u || 0));
+  if (!list.length) return `<div class="card hero-empty rise"><div class="big">${icon('spark', 2)}</div><h3>${esc(t('ch.empty.h'))}</h3><p>${esc(t('ch.empty.p'))}</p>
+    <div class="btns"><button class="btn" data-act="newchange">${icon('plus', 2.4)}${esc(t('ch.new'))}</button></div></div>`;
+  return `${hzOn() ? `<div class="card rise" style="margin-bottom:12px">${coachHTML(t('hz.changes'))}</div>` : ''}
+    <div style="margin-bottom:14px"><button class="btn sec block" data-act="newchange">${icon('plus', 2.4)}${esc(t('ch.new'))}</button></div>
+    <div class="grid">${list.map((ch, i) => `<div class="rise" style="--i:${i}">${changeCard(ch)}</div>`).join('')}</div>
+    <p class="gf" style="margin-top:16px">${esc(t('ch.foot'))}</p>`;
+}
+function openChange(id) {
+  if (!DB.changes) DB.changes = [];
+  const c0 = DB.changes.find(x => x.id === id);
+  const leak = !c0 && findLeak();   // a new change aims at the current constraint unless told otherwise
+  const d = c0 ? { ...c0 } : { id: uid(), date: today(), name: '', note: '', metric: leak ? leak.key : '' };
+  const groups = ['funnel', 'acq', 'money', 'ret', 'custom', 'inputs'];
+  const opts = `<option value="">${esc(t('ch.none'))}</option>` + groups.map(g => {
+    const ms = METRICS.filter(m => m.group === g && changeMetricOk(m));
+    return ms.length ? `<optgroup label="${esc(t('g.' + g))}">${ms.map(m => `<option value="${esc(m.key)}" ${m.key === d.metric ? 'selected' : ''}>${esc(m.name())}</option>`).join('')}</optgroup>` : '';
+  }).join('');
+  const sh = openSheet({
+    title: c0 ? t('ch.edit') : t('ch.new'), small: true, left: { label: t('cancel') }, right: { label: t('save'), fn: api => save(api) },
+    body: `<div class="list">
+        <label class="row"><span class="lbl">${esc(t('ch.date'))}</span><input class="inl" type="date" data-cd value="${esc(d.date)}"></label>
+        <div class="row"><input class="inl" style="text-align:left" data-cn maxlength="80" placeholder="${esc(t('ch.namePh'))}" value="${esc(d.name)}" aria-label="${esc(t('ch.name'))}"></div>
+        <div class="row"><span class="lbl">${esc(t('ch.metric'))}</span><select class="inl" data-cm>${opts}</select></div>
+      </div>
+      <div class="gh">${esc(t('ch.note'))}</div><div class="list"><div class="row"><textarea class="inl" data-cx rows="3" maxlength="300" style="text-align:left;resize:vertical;min-height:64px" placeholder="${esc(t('ch.notePh'))}">${esc(d.note)}</textarea></div></div>
+      ${c0 ? `<div style="margin-top:22px"><button class="btn sec block danger" data-del>${icon('trash', 2.2)}${esc(t('ch.delete'))}</button></div>` : ''}`
+  });
+  const sb = sh.body;
+  function save(api) {
+    d.name = $('[data-cn]', sb).value.trim();
+    if (!d.name) { $('[data-cn]', sb).focus(); return; }
+    d.date = /^\d{4}-\d{2}-\d{2}$/.test($('[data-cd]', sb).value) ? $('[data-cd]', sb).value : today();
+    d.metric = $('[data-cm]', sb).value; d.note = $('[data-cx]', sb).value.trim();
+    if (c0) Object.assign(c0, d); else DB.changes.push(d);
+    commit(); api.close(); haptic(); render(); toast(t('e.saved'));
+  }
+  $('[data-del]', sb)?.addEventListener('click', async () => {
+    if (!(await confirmSheet(t('ch.delQ'), t('ch.delete')))) return;
+    const i = DB.changes.indexOf(c0); if (i < 0) return;
+    DB.changes.splice(i, 1); commit(); sh.close(); render();
+    toast(t('ch.deleted'), { label: t('undo'), fn: () => { DB.changes.splice(i, 0, c0); commit(); render(); } });
+  });
 }
 
 /* ---- Settings ---- */
@@ -3154,7 +3305,7 @@ function mountAll(root) {
       const s = Segmented([{ value: 'en', label: 'English' }, { value: 'zh', label: '中文' }], LANG, setLang, { full: k === 'seg:lang-side' });
       m.appendChild(s.el);
     } else if (k === 'seg:mview') {
-      m.appendChild(Segmented([{ value: 'metrics', label: t('mv.tabMetrics') }, { value: 'tests', label: t('mv.tabTests') }], UI.mview,
+      m.appendChild(Segmented([{ value: 'metrics', label: t('mv.tabMetrics') }, { value: 'tests', label: t('mv.tabTests') }, { value: 'changes', label: t('mv.tabChanges') }], UI.mview,
         v => { UI.mview = v; saveUI(); render(); }, { full: true }).el);
     } else if (k === 'seg:pay') {
       m.appendChild(Segmented(['', 'sub', 'once'].map(v => ({ value: v, label: t(v === 'sub' ? 's.paySub' : v === 'once' ? 's.payOnce' : 's.payAuto') })), DB.settings.pay || '',
@@ -3585,9 +3736,9 @@ const SB_KEY = 'sb_publishable_jTrhtpvVi1vPFMDby_XLEQ_KY2SkXyb';
 const SYNCKEY = 'pulse.sync';
 const TOMB_TTL = 180 * 864e5;
 
-const DEL_BUCKETS = ['e', 'g', 'c', 't', 'w'];   // tombstones for entries, goals, custom metrics, tests, industries (w: ROOT only)
+const DEL_BUCKETS = ['e', 'g', 'c', 't', 'h', 'w'];   // tombstones for entries, goals, custom metrics, tests, change log, industries (w: ROOT only)
 function cleanDel(d) {
-  const out = { e: {}, g: {}, c: {}, t: {}, w: {} }, now = Date.now();
+  const out = { e: {}, g: {}, c: {}, t: {}, h: {}, w: {} }, now = Date.now();
   if (d && typeof d === 'object') for (const b of DEL_BUCKETS) for (const k in (d[b] || {})) {
     const n = +d[b][k];
     if (n > 0 && now - n < TOMB_TTL) out[b][k] = n;
@@ -3605,6 +3756,7 @@ function snapshot() {
     g: new Map(DB.goals.map(r => [r.id, recSig(r)])),
     c: new Map(DB.custom.map(r => [r.id, recSig(r)])),
     t: new Map(DB.tests.map(r => [r.id, recSig(r)])),
+    h: new Map((DB.changes || []).map(r => [r.id, recSig(r)])),
     st: JSON.stringify(DB.stages), set: settingsSig(DB.settings), nm: stable(DB.names || {}), del: cleanDel(DB.del)
   };
 }
@@ -3624,6 +3776,7 @@ function stamp() {
   walk(DB.goals, r => r.id, SNAP.g, 'g');
   walk(DB.custom, r => r.id, SNAP.c, 'c');
   walk(DB.tests, r => r.id, SNAP.t, 't');
+  walk(DB.changes || (DB.changes = []), r => r.id, SNAP.h, 'h');
   DB.del = del;
   if (JSON.stringify(DB.stages) !== SNAP.st) DB.su = now;
   if (settingsSig(DB.settings) !== SNAP.set) DB.setu = now;
@@ -3651,6 +3804,7 @@ function mergeDB(local, remoteRaw, isWs) {
     goals: pick(L.goals, R.goals, r => r.id, 'g'),
     custom: pick(L.custom, R.custom, r => r.id, 'c'),
     tests: pick(L.tests || [], R.tests, r => r.id, 't'),
+    changes: pick(L.changes || [], R.changes, r => r.id, 'h'),
     names: (L.nu || 0) > (R.nu || 0) ? (L.names || {}) : R.names,
     su: Math.max(L.su || 0, R.su || 0), setu: Math.max(L.setu || 0, R.setu || 0), nu: Math.max(L.nu || 0, R.nu || 0), del,
     ...(isWs ? { c: Math.min(...[L.c, R.c].filter(x => x > 0), Date.now()) } : { ws: mergeWs(L.ws || {}, R.ws || {}, del.w) })
@@ -3659,7 +3813,7 @@ function mergeDB(local, remoteRaw, isWs) {
 /* latest change anywhere in an industry: deleting an industry only wins over one nobody touched since */
 function wsTime(w) {
   let m = Math.max(w.c || 0, w.su || 0, w.setu || 0, w.nu || 0);
-  for (const k of ['entries', 'goals', 'custom', 'tests']) for (const r of w[k] || []) if ((r.u || 0) > m) m = r.u;
+  for (const k of ['entries', 'goals', 'custom', 'tests', 'changes']) for (const r of w[k] || []) if ((r.u || 0) > m) m = r.u;
   return m;
 }
 function mergeWs(L, R, tomb) {
@@ -3670,7 +3824,7 @@ function mergeWs(L, R, tomb) {
   }
   return out;
 }
-const hasLocalData = () => industries().some(([, d]) => d.entries.length || d.goals.length || d.custom.length || d.tests.length);
+const hasLocalData = () => industries().some(([, d]) => d.entries.length || d.goals.length || d.custom.length || d.tests.length || (d.changes || []).length);
 /* key-order-independent fingerprint, so two devices never disagree about "same data" and ping-pong */
 function stable(v) {
   if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
@@ -4013,6 +4167,7 @@ document.addEventListener('click', async e => {
     else if (kind === 'goal') openGoal(id);
     else if (kind === 'custom') openCustom(id);
     else if (kind === 'test') openTest(id);
+    else if (kind === 'change') openChange(id);
     return;
   }
   const tr = el.closest('[data-trend]');
@@ -4057,6 +4212,7 @@ document.addEventListener('click', async e => {
     case 'add': openEntry(); break;
     case 'addq': openEntry(quickKey()); break;
     case 'newtest': openTest(); break;
+    case 'newchange': openChange(); break;
     case 'coachnext': coachNext(act); break;
     case 'quotenext': quoteNext(act); break;
     case 'hzphoto': pickPhoto(); break;
@@ -4201,7 +4357,7 @@ window.addEventListener('storage', e => {
     if (VIEWS[u.view]) UI.view = u.view;
     if (PERIODS.includes(u.period)) UI.period = u.period;
     if (u.trend) UI.trend = u.trend;
-    if (u.mview === 'tests') UI.mview = 'tests';
+    if (u.mview === 'tests' || u.mview === 'changes') UI.mview = u.mview;
     if (typeof u.qv === 'string') UI.qv = u.qv;
   } catch (e) { }
   document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
