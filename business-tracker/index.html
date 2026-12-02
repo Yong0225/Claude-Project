@@ -306,6 +306,11 @@ svg{display:block}
 .fn-conv svg{width:11px;height:11px}
 .fn-fill.seg{display:flex;gap:2px;overflow:hidden}
 .fn-fill.seg i{min-width:2px}
+.fn-term{margin-left:4px;color:var(--text3);font-weight:400}
+.fn-extra{display:flex;gap:8px;margin-top:14px}
+.fn-x{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--fill2);border:0;border-radius:12px;padding:10px 12px;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.fn-x span{font-size:12px;color:var(--text2)}
+.fn-x b{font-size:17px;font-weight:600}
 .fn-split{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--text2);margin-top:6px}
 .fn-split span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .fn-split span>i{width:8px;height:8px;border-radius:50%}
@@ -494,7 +499,7 @@ const I18N = {
     'period.vs':'vs {x}','period.vsToDate':'vs same days of {x}','period.allTime':'All time','period.thisWeek':'This week','period.lastWeek':'Last week',
     'save':'Save','cancel':'Cancel','done':'Done','add':'Add','undo':'Undo','today':'Today','yesterday':'Yesterday','confirm':'Confirm','delete':'Delete',
 
-    'stage.leads':'Leads','stage.contacted':'Contacted','stage.opened':'Opened','stage.replied':'Replied','stage.meeting':'Meetings','stage.proposal':'Proposals','stage.won':'Won',
+    'stage.leads':'Leads','stage.contacted':'Contacted','stage.opened':'Opened','stage.replied':'Replied','stage.meeting':'Meetings','stage.proposal':'Offers','stage.won':'Won',
     'f.revNew':'New-client revenue','f.revRec':'Recurring revenue','f.mkt':'Marketing & ads','f.sales':'Sales & tools',
     'f.cogs':'Delivery cost','f.opex':'Other expenses','f.churned':'Clients lost',
     'fh.revNew':'Paid by clients you won','fh.revRec':'Retainers, renewals, repeat buys','fh.mkt':'Ads, boosts, lead lists',
@@ -618,9 +623,14 @@ const I18N = {
     's.moveUp':'Move up','s.moveDown':'Move down','edit':'Edit',
 
     'term.contacted':'Contact rate','term.opened':'Open rate','term.replied':'Response rate','term.meeting':'Booking rate',
-    'term.proposal':'Proposal rate','term.won':'Close rate',
+    'term.proposal':'Offer rate','term.won':'Close rate',
 
     'mv.tabMetrics':'Metrics','mv.tabTests':'A/B tests',
+    'f.units':'Units sold','fh.units':'Leave empty when each client bought one (it then equals clients won)',
+    'f.sold':'Contract value sold','fh.sold':'Full value of the deals closed that day, paid now or later. Leave empty when they paid in full.',
+    'm.cashPct':'% cash collected','mf.cashPct':'New-client revenue ÷ Contract value sold','m.units':'Units sold','mf.units':'',
+    'md.cashPct':'How much of what you sold you collected up front. Hormozi: the more cash you collect now, the more you can spend to get the next client.',
+    'md.units':'How many units you sold. Equals clients won unless you log units sold.',
     'kp.shared':'The cards and their order are the same in every industry.',
     'tv.new':'New test','tv.edit':'Edit test','tv.name':'Name','tv.namePh':'e.g. Email opener',
     'tv.variants':'Variants','tv.variantPh':'e.g. Compliment opener','tv.addVariant':'Add variant',
@@ -742,7 +752,7 @@ const I18N = {
     'period.vs':'对比 {x}','period.vsToDate':'对比 {x} 同期','period.allTime':'全部时间','period.thisWeek':'本周','period.lastWeek':'上周',
     'save':'保存','cancel':'取消','done':'完成','add':'添加','undo':'撤销','today':'今天','yesterday':'昨天','confirm':'确认','delete':'删除',
 
-    'stage.leads':'新线索','stage.contacted':'已触达','stage.opened':'已打开','stage.replied':'已回复','stage.meeting':'会议 / 通话','stage.proposal':'已报价','stage.won':'成交',
+    'stage.leads':'新线索','stage.contacted':'已触达','stage.opened':'已打开','stage.replied':'已回复','stage.meeting':'会议 / 通话','stage.proposal':'已出 Offer','stage.won':'成交',
     'f.revNew':'新客户收入','f.revRec':'续费 / 老客户收入','f.mkt':'营销与广告','f.sales':'销售与工具',
     'f.cogs':'交付成本','f.opex':'其他支出','f.churned':'流失客户',
     'fh.revNew':'本期新成交客户付的钱','fh.revRec':'月费、续约、回头客','fh.mkt':'广告、推广、购买线索',
@@ -866,9 +876,14 @@ const I18N = {
     's.moveUp':'上移','s.moveDown':'下移','edit':'编辑',
 
     'term.contacted':'触达率','term.opened':'打开率','term.replied':'回复率','term.meeting':'约见率',
-    'term.proposal':'报价率','term.won':'成交率',
+    'term.proposal':'Offer 率','term.won':'成交率',
 
     'mv.tabMetrics':'指标','mv.tabTests':'A/B 测试',
+    'f.units':'卖出件数','fh.units':'每个客户只买一件就不用填（这时等于成交数）',
+    'f.sold':'成交总额','fh.sold':'当天成交的合同总额，包括之后才收的分期。全额已收就不用填。',
+    'm.cashPct':'% 现金回收','mf.cashPct':'新客户收入 ÷ 成交总额','m.units':'卖出件数','mf.units':'',
+    'md.cashPct':'卖出去的钱有多少是马上收到的。Hormozi：现在收到的现金越多，你就越有本钱去拿下一个客户。',
+    'md.units':'卖出了多少件。没有填卖出件数时，就等于成交数。',
     'kp.shared':'六个格子和顺序在所有行业都一样。',
     'tv.new':'新建测试','tv.edit':'编辑测试','tv.name':'名称','tv.namePh':'例如：开场白',
     'tv.variants':'版本','tv.variantPh':'例如：赞美式开场','tv.addVariant':'添加版本',
@@ -1293,7 +1308,7 @@ const firstStage = () => DB.stages[0].id;
 const wonStage = () => DB.stages[DB.stages.length - 1].id;
 const stageName = s => s.label || t('stage.' + s.id);
 const stageById = id => DB.stages.find(s => s.id === id);
-function inputKeys() { return [...DB.stages.map(s => s.id), ...SPLIT, ...MONEY_FIELDS, 'churned']; }
+function inputKeys() { return [...DB.stages.map(s => s.id), ...SPLIT, ...MONEY_FIELDS, 'churned', 'units', 'sold']; }
 /* positive replies need a "replied" stage with a stage before it (the reply-rate base) */
 function posStages() {
   const i = DB.stages.findIndex(s => s.id === 'replied');
@@ -1315,8 +1330,8 @@ function posStart(variant) {
 function sumRange(from, to, variant) {
   const S = {};
   for (const k of inputKeys()) S[k] = 0;
-  S._pa = S._pr = S._pn = 0;
-  const ps = posStages(), p0 = ps && posStart(variant);
+  S._pa = S._pr = S._pn = S._units = S._sold = 0;
+  const ps = posStages(), p0 = ps && posStart(variant), won = wonStage();
   let n = 0;
   for (const e of DB.entries) {
     if (e.date < from) continue;
@@ -1324,6 +1339,9 @@ function sumRange(from, to, variant) {
     if (variant ? e.t !== variant : e.t) continue;
     n++;
     for (const k in e.v) if (k in S) S[k] += e.v[k];
+    // not logged = one unit per client won / paid in full
+    S._units += 'units' in e.v ? e.v.units : (e.v[won] || 0);
+    S._sold += 'sold' in e.v ? e.v.sold : (e.v.revNew || 0);
     if (p0 && (e.date >= p0 || !(e.v.replied > 0))) { S._pa += e.v[ps.a] || 0; S._pr += e.v.replied || 0; }
     if (p0 && e.date >= p0 && ps.n) S._pn += e.v[ps.n] || 0;
   }
@@ -1399,7 +1417,7 @@ function payOnce() {
 /* standard names for a conversion step between two known stages */
 const TERMS = {
   'leads>contacted': 'term.contacted', 'contacted>opened': 'term.opened', 'opened>replied': 'term.replied', 'contacted>replied': 'term.replied',
-  'replied>meeting': 'term.meeting', 'meeting>proposal': 'term.proposal', 'proposal>won': 'term.won', 'meeting>won': 'term.won'
+  'replied>meeting': 'term.meeting', 'meeting>proposal': 'term.proposal', 'replied>proposal': 'term.proposal', 'proposal>won': 'term.won', 'meeting>won': 'term.won'
 };
 const convTerm = (a, b) => TERMS[a + '>' + b] ? t(TERMS[a + '>' + b]) : '';
 
@@ -1455,6 +1473,8 @@ function rebuildMetrics() {
   if (mid) add({ key: 'cpm', group: 'acq', fmt: 'money', better: 'down', name: () => t('m.cpm'),
     formula: () => t('mf.cpm', { stage: sn('meeting') }),
     calc: c => div(acqOf(c.S), c.S.meeting), parts: c => [...spendParts(c), [sn('meeting'), c.S.meeting, 'num']] });
+  add({ key: 'cashPct', group: 'money', fmt: 'pct', name: () => t('m.cashPct'),
+    calc: c => div(c.S.revNew, c.S._sold), parts: c => [[t('f.revNew'), c.S.revNew, 'money'], [t('f.sold'), c.S._sold, 'money']] });
   add({ key: 'avgDeal', group: 'acq', fmt: 'money', name: () => t('m.avgDeal'),
     calc: c => div(c.S.revNew, c.S[won]), parts: c => [[t('f.revNew'), c.S.revNew, 'money'], [sn(won), c.S[won], 'num']] });
   add({ key: 'roas', group: 'acq', fmt: 'ratio', name: () => t('m.roas'),
@@ -1528,6 +1548,10 @@ function rebuildMetrics() {
     name: () => t('f.' + f), formula: () => '', desc: () => t('fh.' + f), calc: c => c.S[f], parts: () => [] });
   add({ key: 'churned', group: 'inputs', additive: true, better: 'down', name: () => t('f.churned'), formula: () => '', desc: () => t('fh.churned'),
     calc: c => c.S.churned, parts: () => [] });
+  add({ key: 'units', group: 'inputs', additive: true, name: () => t('m.units'), formula: () => '',
+    calc: c => c.S._units, parts: c => [[t('f.units'), c.S.units, 'num'], [sn(won), c.S[won], 'num']] });
+  add({ key: 'sold', group: 'inputs', fmt: 'money', additive: true, name: () => t('f.sold'), formula: () => '', desc: () => t('fh.sold'),
+    calc: c => c.S._sold, parts: c => [[t('f.sold'), c.S.sold, 'money'], [t('f.revNew'), c.S.revNew, 'money']] });
 
   METRICS = L; MX = {};
   for (const m of L) MX[m.key] = m;
@@ -2780,7 +2804,8 @@ function viewOverview() {
   const maxStage = Math.max(1, ...DB.stages.map(s => c.S[s.id]));
   const funnel = DB.stages.map((s, i) => {
     const n = c.S[s.id], prevN = i ? c.S[DB.stages[i - 1].id] : null;
-    const conv = i ? `<div class="fn-conv">${icon('down', 2.6)}${esc(fmtVal(div(n, prevN), 'pct'))}</div>` : '';
+    const term = i ? ((DB.names && DB.names['conv:' + s.id]) || convTerm(DB.stages[i - 1].id, s.id)) : '';
+    const conv = i ? `<div class="fn-conv">${icon('down', 2.6)}${esc(fmtVal(div(n, prevN), 'pct'))}${term ? `<span class="fn-term">${esc(term)}</span>` : ''}</div>` : '';
     const hue = ['var(--blue)', 'var(--indigo)', 'var(--purple)', 'var(--pink)', 'var(--orange)', 'var(--green)'];
     const col = i === DB.stages.length - 1 ? 'var(--green)' : hue[Math.min(i, hue.length - 2)];
     const split = s.id === 'replied' && MX.posRate ? replySplit(c, col) : null;
@@ -2788,6 +2813,7 @@ function viewOverview() {
       <div class="fn-track"><div class="fn-fill${split && split.bar ? ' seg' : ''}" data-bar="fn:${esc(s.id)}" data-v="${n / maxStage * 100}" style="background:${split && split.bar ? 'none' : col}">${split ? split.bar : ''}</div></div>${split ? split.legend : ''}</div>`;
   }).join('');
 
+  const fx = [['cashPct', 'pct'], ['units', 'num']].map(([k, f]) => `<button class="fn-x" data-open="metric:${k}"><span>${esc(MX[k].name())}</span><b class="num">${esc(fmtVal(MX[k].calc(c), f))}</b></button>`).join('');
   const gs = DB.goals.slice(0, 4).map(g => goalStatus(g)).filter(Boolean);
   const goals = gs.length ? `<div class="grid gg">${gs.map((s, i) => goalCard(DB.goals[i], s)).join('')}</div>`
     : `<div class="card srow"><span class="muted small" style="flex:1">${esc(t('ov.noGoals'))}</span><button class="btn sec" data-act="newgoal">${esc(t('ov.addGoal'))}</button></div>`;
@@ -2799,7 +2825,7 @@ function viewOverview() {
         <div class="chips" style="margin-top:12px">${chips}</div><div style="margin-top:52px" data-mount="chart:trend"></div></div>
       <div class="card rise" style="--i:8"><div class="srow" style="margin-bottom:6px"><b style="font-size:17px;letter-spacing:-.02em">${esc(t('ov.funnel'))}</b><span class="sp"></span>
         <span class="small muted">${esc(t('m.convOverall'))} <b style="color:var(--text)">${numHTML('fn:overall', MX.convOverall.calc(c), 'pct')}</b></span></div>
-        <div class="fn">${funnel}</div></div>
+        <div class="fn">${funnel}</div><div class="fn-extra">${fx}</div></div>
     </div>
     <div class="h2 rise" style="--i:9">${esc(t('ov.goals'))}<span class="sp"></span>${gs.length ? `<button class="link" data-tab="goals">${esc(t('ov.seeAll'))}</button>` : ''}</div>
     <div class="rise" style="--i:10">${goals}</div>
@@ -3180,8 +3206,10 @@ function openEntry(key) {
     <div class="list"><label class="row"><span class="lbl">${esc(t('e.date'))}</span><input class="inl" type="date" data-date value="${d0}"></label>
       ${DB.tests.length || v0 ? `<div class="row"><span class="lbl">${esc(t('tv.variant'))}</span><select class="inl" data-var>${variantOptions(v0)}</select></div>` : ''}</div>
     <div class="gf ${target ? '' : 'hide'}" data-exists style="color:var(--blue)">${esc(t('e.exists'))}</div>
-    <div class="gh">${esc(t('e.funnel'))}</div><div class="list">${DB.stages.map(s => field(s.id, stageName(s)) + (s.id === 'replied' && posStages() ? SPLIT.map(k => field(k, '↳ ' + t('f.' + k), t('fh.' + k))).join('') : '')).join('')}</div>
+    <div class="gh">${esc(t('e.funnel'))}</div><div class="list">${DB.stages.map(s => field(s.id, stageName(s)) + (s.id === 'replied' && posStages() ? SPLIT.map(k => field(k, '↳ ' + t('f.' + k), t('fh.' + k))).join('') : '')
+      + (s.id === wonStage() ? field('units', '↳ ' + t('f.units'), t('fh.units')) : '')).join('')}</div>
     <div class="gh">${esc(t('e.rev'))}<span data-total="r"></span></div><div class="list" data-items="r"></div><div class="gf">${esc(t('e.revF'))}</div>
+    <div class="list" style="margin-top:12px">${field('sold', t('f.sold'), t('fh.sold'), true)}</div>
     <div class="gh">${esc(t('e.cost'))}<span data-total="c"></span></div><div class="list" data-items="c"></div><div class="gf">${esc(t('e.costF'))}</div>
     <div class="gh">${esc(t('e.clients'))}</div><div class="list">${field('churned', t('f.churned'), t('fh.churned'))}</div>
     <div class="gh">${esc(t('e.note'))}</div><div class="list"><div class="row"><input class="inl" style="text-align:left" data-note maxlength="200" placeholder="${esc(t('e.notePh'))}" value="${esc(target ? target.note : '')}"></div></div>
@@ -3226,7 +3254,7 @@ function openEntry(key) {
   function saveEntry(api) {
     const [nd, nv] = keyNow();
     const v = {};
-    inputs.forEach(i => { const n = parseNum(i.value); if (n) v[i.dataset.f] = i.dataset.f in { revNew: 1, revRec: 1, mkt: 1, sales: 1, cogs: 1, opex: 1 } ? Math.round(n * 100) / 100 : Math.round(n); });
+    inputs.forEach(i => { const n = parseNum(i.value); if (n) v[i.dataset.f] = i.dataset.f in { revNew: 1, revRec: 1, mkt: 1, sales: 1, cogs: 1, opex: 1, sold: 1 } ? Math.round(n * 100) / 100 : Math.round(n); });
     fixPos(v, POS);
     const lists = {};
     for (const g in eds) {
@@ -3511,7 +3539,7 @@ function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 function exportCSV() {
-  const cols = [...DB.stages.flatMap(s => s.id === 'replied' && posStages() ? [[s.id, stageName(s)], ...SPLIT.map(k => [k, t('f.' + k)])] : [[s.id, stageName(s)]]), ...MONEY_FIELDS.map(f => [f, t('f.' + f)]), ['churned', t('f.churned')]];
+  const cols = [...DB.stages.flatMap(s => s.id === 'replied' && posStages() ? [[s.id, stageName(s)], ...SPLIT.map(k => [k, t('f.' + k)])] : [[s.id, stageName(s)]]), ...MONEY_FIELDS.map(f => [f, t('f.' + f)]), ['churned', t('f.churned')], ['units', t('f.units')], ['sold', t('f.sold')]];
   const q = s => /[",\n]/.test(s) ? `"${String(s).replace(/"/g, '""')}"` : s;
   const lines = [[t('e.date'), t('tv.variant'), ...cols.map(c => c[1]), t('e.revItems'), t('e.costItems'), t('e.note')].map(q).join(',')];
   const itemsText = (list, un) => (list || []).map(x => `${x.n || t(un)} (${t('f.' + x.k)}) ${x.a}`).join('; ');
