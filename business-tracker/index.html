@@ -621,6 +621,7 @@ const I18N = {
     'term.proposal':'Proposal rate','term.won':'Close rate',
 
     'mv.tabMetrics':'Metrics','mv.tabTests':'A/B tests',
+    'kp.shared':'The cards and their order are the same in every industry.',
     'tv.new':'New test','tv.edit':'Edit test','tv.name':'Name','tv.namePh':'e.g. Email opener',
     'tv.variants':'Variants','tv.variantPh':'e.g. Compliment opener','tv.addVariant':'Add variant',
     'tv.variantsF':'Pick the variant when you log numbers. Numbers logged under a variant still count toward your totals.',
@@ -868,6 +869,7 @@ const I18N = {
     'term.proposal':'报价率','term.won':'成交率',
 
     'mv.tabMetrics':'指标','mv.tabTests':'A/B 测试',
+    'kp.shared':'六个格子和顺序在所有行业都一样。',
     'tv.new':'新建测试','tv.edit':'编辑测试','tv.name':'名称','tv.namePh':'例如：开场白',
     'tv.variants':'版本','tv.variantPh':'例如：赞美式开场','tv.addVariant':'添加版本',
     'tv.variantsF':'记录数据时选择版本。记在版本下的数字同样计入总数。',
@@ -2741,17 +2743,19 @@ function replySplit(c, col) {
 const KPI_DEF = ['revenue', 'newCust', 'convOverall', 'cac', 'netProfit', 'ltgpCac'];
 const KPI_HUES = ['var(--blue)', 'var(--green)', 'var(--purple)', 'var(--orange)', 'var(--teal)', 'var(--indigo)'];
 function kpiKeys() {
-  const s = Array.isArray(DB.settings.kpis) ? DB.settings.kpis : [];
+  // kept on ROOT so every industry shows the same cards; an older per-industry choice is used until one is saved
+  const s = Array.isArray(ROOT.settings.kpis) ? ROOT.settings.kpis : Array.isArray(DB.settings.kpis) ? DB.settings.kpis : [];
   return KPI_DEF.map((d, i) => MX[s[i]] ? s[i] : MX[d] ? d : 'revenue');
 }
 function openKpis() {
   const keys = kpiKeys();
   const rows = () => keys.map((k, i) => `<div class="row"><span class="lbl"><i class="kpdot" style="background:${COLORS[k] || KPI_HUES[i]}"></i>${esc(t('kp.slot', { n: i + 1 }))}</span>
       <select class="inl" data-kp="${i}">${metricOptions(k)}</select></div>`).join('');
-  const body = `<div class="list" data-kplist>${rows()}</div><div class="gf">${esc(t('kp.foot'))}</div>
+  const body = `<div class="list" data-kplist>${rows()}</div><div class="gf">${esc(t('kp.foot'))} ${esc(t('kp.shared'))}</div>
     <div style="margin-top:22px"><button class="btn sec block" data-kpreset>${esc(t('kp.reset'))}</button></div>`;
   const sh = openSheet({ title: t('kp.title'), body, small: true, left: { label: t('cancel') }, right: { label: t('save'), fn: api => {
-    if (keys.every((k, i) => k === KPI_DEF[i])) delete DB.settings.kpis; else DB.settings.kpis = keys.slice();
+    ROOT.settings.kpis = keys.slice();
+    if (DB !== ROOT) ROOT.setu = Date.now();   // commit() only stamps the industry on screen
     commit(); api.close(); haptic(); render();
   } } });
   sh.body.addEventListener('change', e => { const x = e.target.closest('[data-kp]'); if (x) { keys[+x.dataset.kp] = x.value; $('[data-kplist]', sh.body).innerHTML = rows(); } });
