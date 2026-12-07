@@ -91,6 +91,10 @@ svg{display:block}
 .citem{align-items:center;gap:8px}
 .citem .bd{display:flex;flex-direction:column;min-width:0}
 .row input.inl.cname{text-align:left;padding:2px 0}
+.csub{display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px}
+.cpct{display:inline-flex;align-items:center;gap:3px;font-size:13px;color:var(--text2)}
+.cpct input{width:3.4em;border:0;border-radius:6px;background:var(--fill2);color:var(--text);font:inherit;font-size:13px;text-align:center;padding:2px 4px;outline:none}
+.cpv{font-size:12px;color:var(--text3)}
 .cksel{border:0;background:none;color:var(--text2);font-size:13px;padding:2px 0;margin:0 0 0 -2px;max-width:100%;outline:none}
 .cbar{display:block;height:3px;border-radius:2px;background:var(--fill);margin-top:7px;position:relative;overflow:hidden}
 .cbsub{background:var(--fill2)}
@@ -640,9 +644,11 @@ const I18N = {
 
     'mv.tabMetrics':'Metrics','mv.tabTests':'A/B tests','mv.tabChanges':'Changes',
     'f.units':'Units sold','fh.units':'Leave empty when each client bought one (it then equals clients won)',
-    'f.sold':'Contract value sold','fh.sold':'Full value of the deals closed that day, paid now or later. Leave empty when they paid in full.',
+    'f.sold':'Contract value sold','fh.sold':'Full value of the deals closed, paid now or later. Comes from the % paid up front on each new-client payment.',
+    'e.upfront':'Paid now','e.upfrontA':'Percent of the deal paid up front','e.deal':'deal {v}',
+    'cd.title':'Each deal','cd.line':'{a} of {b}','cd.foot':'{n} deals · average {p} paid up front per deal. Set the % on each new-client payment in Log; left at 100% means paid in full.',
     'm.cashPct':'% cash collected','mf.cashPct':'New-client revenue ÷ Contract value sold','m.units':'Units sold','mf.units':'',
-    'md.cashPct':'How much of what you sold you collected up front. Hormozi: the more cash you collect now, the more you can spend to get the next client.',
+    'md.cashPct':'How much of what you sold you collected up front, across all deals. Hormozi: the more cash you collect now, the more you can spend to get the next client.',
     'md.units':'How many units you sold. Equals clients won unless you log units sold.',
     'ch.new':'Log a change','ch.edit':'Edit change','ch.date':'Date changed','ch.name':'What changed','ch.namePh':'e.g. new opener that compliments their photos',
     'ch.metric':'Metric it should move','ch.none':'Not set','ch.note':'Details','ch.notePh':'Optional: old version vs new version',
@@ -903,7 +909,9 @@ const I18N = {
 
     'mv.tabMetrics':'指标','mv.tabTests':'A/B 测试','mv.tabChanges':'改动',
     'f.units':'卖出件数','fh.units':'每个客户只买一件就不用填（这时等于成交数）',
-    'f.sold':'成交总额','fh.sold':'当天成交的合同总额，包括之后才收的分期。全额已收就不用填。',
+    'f.sold':'成交总额','fh.sold':'成交的合同总额，包括之后才收的分期。由每笔新客户收入填的首付 % 算出来。',
+    'e.upfront':'首付','e.upfrontA':'这一单先收了百分之几','e.deal':'整单 {v}',
+    'cd.title':'每一单收了多少','cd.line':'收 {a} / 整单 {b}','cd.foot':'共 {n} 单，平均每单先收 {p}。在记录里每笔新客户收入旁边填首付 %，保持 100% 就是全额已收。',
     'm.cashPct':'% 现金回收','mf.cashPct':'新客户收入 ÷ 成交总额','m.units':'卖出件数','mf.units':'',
     'md.cashPct':'卖出去的钱有多少是马上收到的。Hormozi：现在收到的现金越多，你就越有本钱去拿下一个客户。',
     'md.units':'卖出了多少件。没有填卖出件数时，就等于成交数。',
@@ -1063,12 +1071,13 @@ function cleanItems(list, cats) {
   if (Array.isArray(list)) for (const x of list) {
     const a = round2(+(x && x.a));
     if (!x || !cats.includes(x.k) || !(a > 0) || !isFinite(a)) continue;
-    out.push({ k: x.k, n: String(x.n || '').replace(/\s+/g, ' ').trim().slice(0, 60), a });
+    const pc = Math.round(+x.p * 1e4) / 1e4;   // % of the deal paid up front, new-client payments only; missing = paid in full
+    out.push({ k: x.k, n: String(x.n || '').replace(/\s+/g, ' ').trim().slice(0, 60), a, ...(x.k === 'revNew' && pc > 0 && pc < 100 ? { p: pc } : {}) });
   }
   return out;
 }
 const DEFAULT_STAGES = ['leads', 'contacted', 'opened', 'replied', 'meeting', 'proposal', 'won'];
-const DATA_FV = 9;   // data format version; the server refuses pushes from pages that write an older one (3: positive replies, 4: referrals, 5: negative replies, 6: industries, 7: named cost items, 8: named revenue items, 9: change log, units sold, contract value sold)
+const DATA_FV = 10;   // data format version; the server refuses pushes from pages that write an older one (3: positive replies, 4: referrals, 5: negative replies, 6: industries, 7: named cost items, 8: named revenue items, 9: change log, units sold, contract value sold, 10: % paid up front per new-client payment)
 /* positive ("pos"), referral ("ref": "talk to our manager") and negative ("neg") replies are logged as
    parts of the "replied" stage; whatever is left over is unclassified */
 const POS = 'pos', REF = 'ref', NEG = 'neg', SPLIT = [POS, REF, NEG];
@@ -1192,8 +1201,15 @@ function itemsOf(e, g = 'c') {
     const rest = round2((e.v[k] || 0) - its.filter(x => x.k === k).reduce((a, x) => a + x.a, 0));
     if (rest > 0) its.push({ k, n: '', a: rest });
   }
+  // contract value sold logged as one number for the day (before the % box): spread it as the same % on that day's new-client payments
+  if (g === 'r' && e.v.sold > (e.v.revNew || 0) && !its.some(x => x.p)) {
+    const pc = Math.round((e.v.revNew || 0) / e.v.sold * 1e6) / 1e4;
+    if (pc > 0 && pc < 100) for (const x of its) if (x.k === 'revNew') x.p = pc;
+  }
   return its;
 }
+/* what a new-client payment's whole deal is worth: the payment ÷ the share paid up front */
+const dealValue = it => it.p ? round2(it.a * 100 / it.p) : it.a;
 /* every item in a date range (A/B test entries excluded, like all totals), newest first */
 function itemLines(from, to, cats, g = 'c') {
   const out = [];
@@ -3360,7 +3376,6 @@ function openEntry(key) {
     <div class="gh">${esc(t('e.funnel'))}</div><div class="list">${DB.stages.map(s => field(s.id, stageName(s)) + (s.id === 'replied' && posStages() ? SPLIT.map(k => field(k, '↳ ' + t('f.' + k), t('fh.' + k))).join('') : '')
       + (s.id === wonStage() ? field('units', '↳ ' + t('f.units'), t('fh.units')) : '')).join('')}</div>
     <div class="gh">${esc(t('e.rev'))}<span data-total="r"></span></div><div class="list" data-items="r"></div><div class="gf">${esc(t('e.revF'))}</div>
-    <div class="list" style="margin-top:12px">${field('sold', t('f.sold'), t('fh.sold'), true)}</div>
     <div class="gh">${esc(t('e.cost'))}<span data-total="c"></span></div><div class="list" data-items="c"></div><div class="gf">${esc(t('e.costF'))}</div>
     <div class="gh">${esc(t('e.clients'))}</div><div class="list">${field('churned', t('f.churned'), t('fh.churned'))}</div>
     <div class="gh">${esc(t('e.note'))}</div><div class="list"><div class="row"><input class="inl" style="text-align:left" data-note maxlength="200" placeholder="${esc(t('e.notePh'))}" value="${esc(target ? target.note : '')}"></div></div>
@@ -3411,7 +3426,11 @@ function openEntry(key) {
     for (const g in eds) {
       const G = ITEMS[g], list = cleanItems(eds[g].items(), G.cats);
       for (const k of G.cats) { const sum = round2(list.filter(x => x.k === k).reduce((a, x) => a + x.a, 0)); if (sum) v[k] = sum; }
-      if (list.some(x => x.n)) lists[G.f] = list;   // without any names the category totals already say everything
+      if (list.some(x => x.n || x.p)) lists[G.f] = list;   // without names or a % up front the category totals already say everything
+      if (g === 'r') {   // contract value sold = every new-client payment ÷ its share paid up front
+        if (list.some(x => x.p)) v.sold = round2(list.filter(x => x.k === 'revNew').reduce((a, x) => a + dealValue(x), 0));
+        else if (target && target.v.sold && !(target.ri || []).some(x => x.p)) v.sold = target.v.sold;   // logged before the % box existed
+      }
     }
     const note = $('[data-note]', sb).value.trim();
     const hit = findEntry(nd, nv);
@@ -3431,6 +3450,7 @@ function itemEditor(sb, g, e0) {
   const known = knownItems(g), dl = 'names-' + g;
   let items = itemsOf(e0, g), lastCat = (items[items.length - 1] || {}).k || G.cats[0];
   const L = g === 'r' ? { name: 'e.revName', add: 'e.revAdd', sec: 'e.rev' } : { name: 'e.costName', add: 'e.costAdd', sec: 'e.cost' };
+  const dealHint = it => it.p && it.a ? t('e.deal', { v: fmtVal(dealValue(it), 'money') }) : '';
   const paintTotal = () => {
     const sum = items.reduce((a, x) => a + (x.a || 0), 0);
     tot.textContent = sum ? ' · ' + t('e.costTotal', { v: fmtVal(sum, 'money') }) : '';
@@ -3439,7 +3459,8 @@ function itemEditor(sb, g, e0) {
     cl.innerHTML = `<datalist id="${dl}">${[...known.values()].map(x => `<option value="${esc(x.n)}">`).join('')}</datalist>`
       + items.map((it, i) => `<div class="row citem"><div class="bd">
         <input class="inl cname" data-cn="${i}" list="${dl}" maxlength="60" placeholder="${esc(t(L.name))}" value="${esc(it.n)}" enterkeyhint="next" autocomplete="off">
-        <select class="cksel" data-ck="${i}" aria-label="${esc(t(L.sec))}">${G.cats.map(c => `<option value="${c}" ${c === it.k ? 'selected' : ''}>${esc(t('f.' + c))}</option>`).join('')}</select></div>
+        <div class="csub"><select class="cksel" data-ck="${i}" aria-label="${esc(t(L.sec))}">${G.cats.map(c => `<option value="${c}" ${c === it.k ? 'selected' : ''}>${esc(t('f.' + c))}</option>`).join('')}</select>
+        ${g === 'r' && it.k === 'revNew' ? `<label class="cpct">${esc(t('e.upfront'))}<input class="num" data-cp="${i}" inputmode="decimal" maxlength="5" value="${it.p ? +it.p.toFixed(1) : 100}" aria-label="${esc(t('e.upfrontA'))}">%</label><span class="cpv" data-cpv="${i}">${esc(dealHint(it))}</span>` : ''}</div></div>
       <span class="unit">${esc(cur)}</span><input class="inl num" style="max-width:28%" inputmode="decimal" data-ca="${i}" placeholder="0" value="${it.a || ''}" enterkeyhint="done">
       <button class="step" style="width:30px;height:30px;color:var(--red)" data-cdel="${i}" aria-label="${esc(t('delete'))}">${icon('minus', 2.6)}</button></div>`).join('')
       + `<button class="row" data-cadd><div class="bd"><div class="t1" style="color:var(--blue)">${esc(t(L.add))}</div></div></button>`;
@@ -3449,11 +3470,13 @@ function itemEditor(sb, g, e0) {
   cl.addEventListener('input', e => {
     const el = e.target;
     if (el.dataset.cn != null) items[+el.dataset.cn].n = el.value;
-    else if (el.dataset.ca != null) { items[+el.dataset.ca].a = parseNum(el.value); paintTotal(); }
+    else if (el.dataset.ca != null) { items[+el.dataset.ca].a = parseNum(el.value); paintTotal(); paintDeal(+el.dataset.ca); }
+    else if (el.dataset.cp != null) { const n = parseNum(el.value); items[+el.dataset.cp].p = n > 0 && n < 100 ? n : 0; paintDeal(+el.dataset.cp); }
   });
+  const paintDeal = i => { const h = $(`[data-cpv="${i}"]`, cl); if (h) h.textContent = dealHint(items[i]); };
   cl.addEventListener('change', e => {
     const el = e.target;
-    if (el.dataset.ck != null) { const it = items[+el.dataset.ck]; it.k = lastCat = el.value; it.picked = true; return; }
+    if (el.dataset.ck != null) { const it = items[+el.dataset.ck]; it.k = lastCat = el.value; it.picked = true; if (g === 'r') draw(); return; }
     if (el.dataset.cn != null) {   // a name used before brings its category along, unless one was picked by hand
       const k = known.get(el.value.trim().toLowerCase());
       if (k && !items[+el.dataset.cn].picked) { items[+el.dataset.cn].k = lastCat = k.k; const s = $(`[data-ck="${el.dataset.cn}"]`, cl); if (s) s.value = k.k; }
@@ -3506,6 +3529,17 @@ function costBreakdownHTML(from, to, cats, g = 'c') {
   return `${head}<div class="list">${rows}</div>`;
 }
 
+/* % cash collected, deal by deal: what each new client paid up front out of the whole deal */
+function dealsHTML(from, to) {
+  const lines = itemLines(from, to, ['revNew'], 'r'), head = `<div class="gh">${esc(t('cd.title'))}</div>`;
+  if (!lines.length) return head + `<div class="list"><div class="row"><div class="bd"><div class="t2">${esc(t('rb.empty'))}</div></div></div></div>`;
+  const avg = lines.reduce((a, l) => a + (l.p || 100), 0) / lines.length;
+  return head + `<div class="list">${lines.slice(0, 80).map(l => `<button class="row" data-open="entry:${esc(l.key)}"><div class="bd"><div class="t1">${esc(l.n || t('rb.unnamed'))}</div>
+      <div class="t2">${esc(fmtDayLong(l.date))} · ${esc(t('cd.line', { a: fmtVal(l.a, 'money'), b: fmtVal(dealValue(l), 'money') }))}</div></div>
+      <div class="rv num">${esc(fmtVal((l.p || 100) / 100, 'pct'))}</div>${chevSVG}</button>`).join('')}</div>
+    <div class="gf">${esc(t('cd.foot', { n: fmtNum(lines.length), p: fmtVal(avg / 100, 'pct') }))}</div>`;
+}
+
 /* ---- metric detail ---- */
 /* a "numbers used" row that is itself a metric (gross margin inside LTGP, delivery cost inside gross profit…) opens that metric */
 function partKey(label, self) {
@@ -3529,7 +3563,7 @@ function openMetric(key) {
       <div class="v" style="color:${colorOf(key)}">${numHTML('sheet:' + key, v, m.fmt)}</div>${deltaHTML(delta(v, pv, m.fmt, m.better))}
       ${p ? `<div class="small muted" style="margin-top:6px">${esc(vsLabel(p))}: ${esc(fmtVal(pv, m.fmt))}</div>` : ''}</div>
     <div class="card" style="margin-top:14px;padding-top:62px"><div data-chart></div></div>
-    ${REV_VIEW[key] ? costBreakdownHTML(r.from, r.to, REV_VIEW[key], 'r') : ''}
+    ${key === 'cashPct' ? dealsHTML(r.from, r.to) : REV_VIEW[key] ? costBreakdownHTML(r.from, r.to, REV_VIEW[key], 'r') : ''}
     ${COST_VIEW[key] ? costBreakdownHTML(r.from, r.to, COST_VIEW[key]) : ''}
     ${take ? `<div style="margin-top:16px">${coachHTML(take, { size: 44 })}</div>` : ''}
     ${hzOn() ? quoteCardHTML('sheet', qTopics, { style: 'margin-top:14px' }) : ''}
@@ -3693,7 +3727,7 @@ function exportCSV() {
   const cols = [...DB.stages.flatMap(s => s.id === 'replied' && posStages() ? [[s.id, stageName(s)], ...SPLIT.map(k => [k, t('f.' + k)])] : [[s.id, stageName(s)]]), ...MONEY_FIELDS.map(f => [f, t('f.' + f)]), ['churned', t('f.churned')], ['units', t('f.units')], ['sold', t('f.sold')]];
   const q = s => /[",\n]/.test(s) ? `"${String(s).replace(/"/g, '""')}"` : s;
   const lines = [[t('e.date'), t('tv.variant'), ...cols.map(c => c[1]), t('e.revItems'), t('e.costItems'), t('e.note')].map(q).join(',')];
-  const itemsText = (list, un) => (list || []).map(x => `${x.n || t(un)} (${t('f.' + x.k)}) ${x.a}`).join('; ');
+  const itemsText = (list, un) => (list || []).map(x => `${x.n || t(un)} (${t('f.' + x.k)}) ${x.a}${x.p ? ` · ${x.p}% / ${dealValue(x)}` : ''}`).join('; ');
   for (const e of DB.entries) lines.push([e.date, q(e.t ? variantLabel(e.t) : ''), ...cols.map(c => e.v[c[0]] || 0),
     q(itemsText(e.ri, 'rb.unnamed')), q(itemsText(e.ci, 'cb.unnamed')), q(e.note || '')].join(','));
   download(`pulse-entries-${today()}.csv`, '﻿' + lines.join('\n'), 'text/csv;charset=utf-8');
