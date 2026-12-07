@@ -449,7 +449,7 @@ button.row:active,.row.tap:active{background:var(--fill2);transition:none}
 .toast{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:11px 12px 11px 18px;border-radius:99px;font-size:15px;font-weight:500;
   background:rgba(30,30,32,.9);color:#fff;-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
   box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;max-width:calc(100vw - 32px)}
-.toast button{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:99px;padding:5px 12px;font-size:14px;font-weight:600}
+.toast button{white-space:nowrap;flex:none;border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:99px;padding:5px 12px;font-size:14px;font-weight:600}
 .toast:not(:has(button)){padding-right:18px}
 
 /* view transitions */
@@ -634,6 +634,12 @@ const I18N = {
     'ind.newF':'Starts empty, with the same funnel stages, custom metrics and preferences as the industry you’re in now.',
     'ind.editF':'Only the name changes. Its data stays as it is.',
     'ind.switch':'Switch to this industry','ind.switched':'Now showing {n}','ind.pick':'Industry',
+    'ind.all':'All industries','ind.choose':'Pick one','ind.allH':'Looking at all industries',
+    'ind.allLog':'Entries from every industry are listed together. To log, pick one industry first.',
+    'ind.allGoals':'Goals are set per industry. Pick one to see or set its goals.',
+    'ind.allChanges':'The change log is kept per industry, because a change only moves that industry’s numbers. Pick one to see its before and after.','ind.allSub':'{k} industries added together · {n} entries',
+    'ind.allRO':'All industries is for looking only. Pick one industry to log or change things.',
+    'ind.allF':'All industries adds every industry together so you see the whole business: funnel, metrics, costs and A/B tests. It is view-only: goals, the change log and per-industry settings show once you pick one industry.',
     'ind.delete':'Delete industry','ind.delQ':'Delete “{n}” with all its entries, goals and A/B tests? Your other industries are kept.','ind.deleted':'Industry deleted',
     's.privacy':'Every change is saved on this device instantly. Cloud sync (above) keeps a copy online for your other devices; a backup file is extra insurance.',
     's.kbd':'Shortcuts','s.kbdF':'N  new entry  ·  1–5  switch tabs  ·  ← →  previous / next period  ·  Esc  close',
@@ -899,6 +905,12 @@ const I18N = {
     'ind.newF':'新行业从空白开始，漏斗阶段、自定义指标和偏好设置沿用你现在所在的行业。',
     'ind.editF':'只改名称，数据不变。',
     'ind.switch':'切换到这个行业','ind.switched':'已切换到「{n}」','ind.pick':'行业',
+    'ind.all':'全部行业','ind.choose':'选行业','ind.allH':'正在看全部行业',
+    'ind.allLog':'下面把所有行业的记录合在一起显示。要记录，先选一个行业。',
+    'ind.allGoals':'目标按行业分开设定。选一个行业来查看或设定目标。',
+    'ind.allChanges':'改动记录按行业分开，因为一个改动只影响那个行业的数字。选一个行业来看前后对比。','ind.allSub':'{k} 个行业加在一起 · {n} 条记录',
+    'ind.allRO':'「全部行业」只能看。要记录或修改，先选一个行业。',
+    'ind.allF':'「全部行业」把每个行业加在一起，看整个生意的漏斗、指标、成本和 A/B 测试。这里只能看：目标、改动记录和各行业的设置，要选一个行业才会显示。',
     'ind.delete':'删除行业','ind.delQ':'删除「{n}」以及它的所有记录、目标和 A/B 测试？其他行业不受影响。','ind.deleted':'已删除行业',
     's.privacy':'每次改动都会立刻保存在这台设备上。开启上面的云同步后，云端也有一份，其他设备都能用；导出备份文件是额外的保险。',
     's.kbd':'快捷键','s.kbdF':'N  新记录  ·  1–5  切换页面  ·  ← →  上一期 / 下一期  ·  Esc  关闭',
@@ -1177,14 +1189,59 @@ function load() {
 function setRoot(r) {
   ROOT = r;
   if (!ROOT.ws) ROOT.ws = {};
-  if (ACT !== 'main' && !ROOT.ws[ACT]) { ACT = 'main'; try { localStorage.setItem(INDKEY, ACT); } catch (e) { } }
-  DB = ACT === 'main' ? ROOT : ROOT.ws[ACT];
+  const gone = ACT === 'all' ? !Object.keys(ROOT.ws).length : ACT !== 'main' && !ROOT.ws[ACT];
+  if (gone) { ACT = 'main'; try { localStorage.setItem(INDKEY, ACT); } catch (e) { } }
+  DB = ACT === 'all' ? allDB() : ACT === 'main' ? ROOT : ROOT.ws[ACT];
   ctxCache.clear();
 }
+/* "All industries" (ACT 'all'): every industry's entries added together in a throwaway copy, so all screens and
+   metrics work on the whole business. It is never saved or synced; anything typed into it is dropped (see commit).
+   Funnel stages are the union in funnel order; goals and the change log stay per industry. */
+let ALLSIG = '';
+function allDB() {
+  const L = industries().map(x => x[1]), stages = [];
+  for (const w of L) w.stages.forEach((st, i) => {
+    if (stages.some(x => x.id === st.id)) return;
+    const at = i ? stages.findIndex(x => x.id === w.stages[i - 1].id) : -1;
+    stages.splice(at + 1, 0, st);
+  });
+  const custom = new Map();
+  for (const w of L) for (const c of w.custom) if (!custom.has(c.id)) custom.set(c.id, c);
+  const pays = new Set(L.map(w => w.settings.pay || ''));
+  const d = normalize(JSON.parse(JSON.stringify({
+    fv: DATA_FV, c: 0, stages, custom: [...custom.values()], goals: [], changes: [],
+    settings: { ...ROOT.settings, startCust: L.reduce((a, w) => a + (+w.settings.startCust || 0), 0), pay: pays.size === 1 ? [...pays][0] : '' },
+    names: Object.assign({}, ...L.slice().reverse().map(w => w.names || {})),
+    // same-day entries of different industries are added up: spell out units and contract value sold first,
+    // because a missing one means "same as clients won / new-client revenue" for that industry only
+    entries: L.flatMap(w => { const won = w.stages[w.stages.length - 1].id;
+      return w.entries.map(e => ({ ...e, v: { ...e.v, ...(!('units' in e.v) && e.v[won] ? { units: e.v[won] } : {}), ...(!('sold' in e.v) && e.v.revNew ? { sold: e.v.revNew } : {}) } })); }),
+    tests: L.flatMap(w => w.tests || [])
+  })), true);
+  if (!d.settings.pay) delete d.settings.pay;
+  d.all = true;
+  ALLSIG = JSON.stringify(d);
+  return d;
+}
+/* the combined view is for looking only: say so, with a shortcut to pick an industry */
+function needInd() {
+  if (!DB.all) return false;
+  toast(t('ind.allRO'), { label: t('ind.choose'), fn: openIndPick });
+  return true;
+}
+/* what the Log, Goals and Change log screens show in place of their editors while looking at all industries */
+const allCard = (ic, msg) => `<div class="card hero-empty rise"><div class="big">${icon(ic, 2)}</div><h3>${esc(t('ind.allH'))}</h3><p>${esc(t(msg))}</p>
+  <div class="btns"><button class="btn" data-act="indpick">${esc(t('ind.choose'))}</button></div></div>`;
 function save() { try { localStorage.setItem(LSKEY, JSON.stringify(ROOT)); } catch (e) { } }
 /* every data mutation goes through commit(): sort, drop caches, stamp what changed (for sync),
    persist locally, then queue a cloud push */
 function commit() {
+  if (DB.all) {   // nothing in the combined copy is kept; settings that live on ROOT (cards, industry names) are saved
+    const touched = JSON.stringify(DB) !== ALLSIG;
+    setRoot(ROOT); save(); Sync.dirty();
+    if (touched) needInd();
+    return;
+  }
   DB.entries.sort(byEntry);
   ctxCache.clear();
   stamp();
@@ -1229,11 +1286,11 @@ function knownItems(g = 'c') {
 
 /* ---- industries ---- */
 const industries = () => [['main', ROOT], ...Object.entries(ROOT.ws || {}).sort((a, b) => (a[1].c || 0) - (b[1].c || 0))];
-const indName = w => (w.settings.ind || '').trim() || t('ind.unnamed');
+const indName = w => w.all ? t('ind.all') : (w.settings.ind || '').trim() || t('ind.unnamed');
 /* business name, plus the industry once there's more than one */
 const bizLine = () => (DB.settings.biz || t('s.bizPh')) + (industries().length > 1 ? ' · ' + indName(DB) : '');
 function switchIndustry(id, quiet) {
-  if (id === ACT || (id !== 'main' && !ROOT.ws[id])) return;
+  if (id === ACT || (id === 'all' ? industries().length < 2 : id !== 'main' && !ROOT.ws[id])) return;
   ACT = id;
   try { localStorage.setItem(INDKEY, id); } catch (e) { }
   setRoot(ROOT); snapshot(); rebuildMetrics();
@@ -2945,6 +3002,7 @@ function goalCard(g, s) {
 }
 function viewGoals() {
   const head = `<div class="srow"><h1 class="lt" style="flex:1">${esc(t('gv.title'))}</h1><button class="btn sec" data-act="newgoal">${icon('plus', 2.4)}${esc(t('gv.add'))}</button></div><p class="sub">&nbsp;</p>`;
+  if (DB.all) return `<h1 class="lt">${esc(t('gv.title'))}</h1><p class="sub">&nbsp;</p>` + allCard('goals', 'ind.allGoals');
   if (!DB.goals.length) return head + `<div class="card hero-empty rise"><div class="big">${icon('goals', 2)}</div><h3>${esc(t('gv.empty.h'))}</h3><p>${esc(t('gv.empty.p'))}</p><div class="btns"><button class="btn" data-act="newgoal">${esc(t('gv.add'))}</button></div></div>`;
   let coach = '';
   if (hzOn()) {
@@ -2993,7 +3051,7 @@ function viewLog() {
   const more = DB.entries.length > UI.histLimit ? `<div style="text-align:center;margin-top:14px"><button class="btn sec" data-act="more">+ ${DB.entries.length - UI.histLimit}</button></div>` : '';
   return `<div class="srow"><h1 class="lt" style="flex:1">${esc(t('log.title'))}</h1><button class="btn sec" data-act="add">${icon('plus', 2.4)}${esc(t('log.full'))}</button></div>
     <p class="sub">${esc(t('log.count', { n: DB.entries.length }))}</p>
-    <div class="grid two"><div><div class="card rise" style="--i:1">
+    <div class="grid two"><div>${DB.all ? allCard('pulse', 'ind.allLog') : `<div class="card rise" style="--i:1">
       <div class="srow" style="margin-bottom:2px"><b style="font-size:17px;letter-spacing:-.02em">${esc(t('log.quick'))}</b></div>
       <div class="small muted" style="margin-bottom:12px">${esc(t('log.quickSub'))}</div>
       ${hzOn() ? `<div class="r100mini" data-r100wrap="log">${r100Inner(r100State(), true)}</div>` : ''}
@@ -3002,10 +3060,11 @@ function viewLog() {
       ${vchips}
       ${rows}
       <div class="hint">${icon('info')}<span style="flex:1">${esc(t('log.moneyHint'))}</span><button class="link" data-act="addq" style="font-size:13px">${esc(t('log.full'))}</button></div>
-    </div>${hzOn() ? quoteCardHTML('log', 'vlk', { i: 2, style: 'margin-top:12px' }) : ''}</div>
+    </div>`}${hzOn() ? quoteCardHTML('log', 'vlk', { i: 2, style: 'margin-top:12px' }) : ''}</div>
     <div class="rise" style="--i:3">${DB.entries.length ? `<div class="h2" style="margin:0 0 -14px">${esc(t('log.history'))}</div>${hist}${more}` : `<div class="card hero-empty"><p style="margin:0">${esc(t('log.empty'))}</p></div>`}</div></div>`;
 }
 function setQuick(stageId, value, date = UI.quick, qv = variantById(UI.qv) ? UI.qv : '') {
+  if (needInd()) { const e0 = findEntry(date, qv); return e0 && e0.v[stageId] || 0; }
   const watch = hzOn() && !qv && date === today() && stageId === r100Stage();   // Rule of 100 milestones (A/B entries don't count)
   const before = watch ? r100State().today : 0;
   let e = findEntry(date, qv);
@@ -3168,6 +3227,7 @@ function changeCard(ch) {
     <tbody>${body}</tbody></table></div></div>`;
 }
 function viewChanges() {
+  if (DB.all) return allCard('spark', 'ind.allChanges');
   const list = (DB.changes || []).slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.u || 0) - (a.u || 0));
   if (!list.length) return `<div class="card hero-empty rise"><div class="big">${icon('spark', 2)}</div><h3>${esc(t('ch.empty.h'))}</h3><p>${esc(t('ch.empty.p'))}</p>
     <div class="btns"><button class="btn" data-act="newchange">${icon('plus', 2.4)}${esc(t('ch.new'))}</button></div></div>`;
@@ -3177,6 +3237,7 @@ function viewChanges() {
     <p class="gf" style="margin-top:16px">${esc(t('ch.foot'))}</p>`;
 }
 function openChange(id) {
+  if (needInd()) return;
   if (!DB.changes) DB.changes = [];
   const c0 = DB.changes.find(x => x.id === id);
   const leak = !c0 && findLeak();   // a new change aims at the current constraint unless told otherwise
@@ -3215,6 +3276,20 @@ function openChange(id) {
 
 /* ---- Settings ---- */
 function viewSettings() {
+  if (DB.all) return `<h1 class="lt">${esc(t('s.title'))}</h1><p class="sub">&nbsp;</p>
+  <div style="max-width:680px">
+    ${industrySettingsHTML()}
+    <div class="rise" style="--i:0"><div class="gh">${esc(t('s.general'))}</div><div class="list">
+      <div class="row"><span class="lbl">${esc(t('s.lang'))}</span><span style="flex:1"></span><div data-mount="seg:lang"></div></div>
+      <div class="row"><span class="lbl">${esc(t('s.theme'))}</span><span style="flex:1"></span><div data-mount="seg:theme"></div></div>
+      <button class="row" data-act="kpis"><div class="bd"><div class="t1">${esc(t('kp.title'))}</div><div class="t2">${esc(kpiKeys().map(k => MX[k].name()).join(' · '))}</div></div>${chevSVG}</button>
+    </div><div class="gf">${esc(t('ind.allF'))}</div></div>
+    ${syncSettingsHTML()}
+    <div class="rise" style="--i:5"><div class="gh">${esc(t('s.data'))}</div><div class="list">
+      <button class="row ind" data-act="export"><span class="ic" style="background:var(--blue)">${icon('download', 2.2)}</span><div class="bd"><div class="t1">${esc(t('s.export'))}</div></div></button>
+      <button class="row ind" data-act="csv"><span class="ic" style="background:var(--indigo)">${icon('metrics', 2.2)}</span><div class="bd"><div class="t1">${esc(t('s.csv'))}</div></div></button>
+    </div><div class="gf">${esc(t('s.privacy'))}</div></div>
+  </div>`;
   const st = DB.settings;
   const stages = DB.stages.map((s, i) => `<div class="row"><span class="small muted num" style="width:16px">${i + 1}</span>
       <input class="inl" style="text-align:left" data-stage="${esc(s.id)}" value="${esc(s.label || '')}" placeholder="${esc(t('stage.' + s.id) === 'stage.' + s.id ? t('s.newStage') : t('stage.' + s.id))}" maxlength="40">
@@ -3264,7 +3339,7 @@ function industrySettingsHTML() {
         <span class="t2">${esc(t('ind.entries', { n: fmtNum(n) }))}${on ? ' · ' + esc(t('ind.current')) : ''}</span></button>
       ${on ? `<span class="indck">${icon('check', 2.6)}</span>` : ''}<button class="pill" data-indedit="${esc(id)}">${esc(t('edit'))}</button></div>`;
   }).join('');
-  return `<div class="rise" style="--i:0"><div class="gh" style="margin-top:0">${esc(t('ind.title'))}</div><div class="list">${rows}
+  return `<div class="rise" style="--i:0"><div class="gh" style="margin-top:0">${esc(t('ind.title'))}</div><div class="list">${allRow('data-ind')}${rows}
       <button class="row" data-act="newind"><div class="bd"><div class="t1" style="color:var(--blue)">${esc(t('ind.add'))}</div></div></button></div>
     <div class="gf">${esc(t('ind.F'))}</div></div>`;
 }
@@ -3294,11 +3369,19 @@ function openIndustry(id) {
     sh.close(); deleteIndustry(id); renderShell(); render(); toast(t('ind.deleted'));
   });
 }
+/* the combined view's row in both industry lists (only once there are two industries) */
+function allRow(attr) {
+  const L = industries();
+  if (L.length < 2) return '';
+  const n = L.reduce((a, [, w]) => a + w.entries.filter(e => !e.t).length, 0);
+  return `<button class="row" ${attr}="all"><div class="bd"><div class="t1">${esc(t('ind.all'))}</div>
+    <div class="t2">${esc(t('ind.allSub', { k: fmtNum(L.length), n: fmtNum(n) }))}${ACT === 'all' && attr === 'data-ind' ? ' · ' + esc(t('ind.current')) : ''}</div></div>${ACT === 'all' ? `<span class="indck">${icon('check', 2.6)}</span>` : ''}</button>`;
+}
 /* quick switcher behind the industry pill in the top bar */
 function openIndPick() {
   const sh = openSheet({
     title: t('ind.pick'), small: true, right: { label: t('done'), fn: api => api.close() },
-    body: `<div class="list">${industries().map(([id, w]) => `<button class="row" data-pk="${esc(id)}"><div class="bd"><div class="t1">${esc(indName(w))}</div>
+    body: `<div class="list">${allRow('data-pk')}${industries().map(([id, w]) => `<button class="row" data-pk="${esc(id)}"><div class="bd"><div class="t1">${esc(indName(w))}</div>
         <div class="t2">${esc(t('ind.entries', { n: fmtNum(w.entries.filter(e => !e.t).length) }))}</div></div>${id === ACT ? `<span class="indck">${icon('check', 2.6)}</span>` : ''}</button>`).join('')}
       <button class="row" data-pk=""><div class="bd"><div class="t1" style="color:var(--blue)">${esc(t('ind.add'))}</div></div></button></div>`
   });
@@ -3363,6 +3446,7 @@ function unitFor(fmt) { return fmt === 'money' ? (DB.settings.currency || '$') :
 
 /* ---- entry form ---- */
 function openEntry(key) {
+  if (needInd()) return;
   const [kd, kt] = String(key || '').split('|');
   const d0 = kd || today(), v0 = kt || '';
   let target = findEntry(d0, v0) || null;
@@ -3598,6 +3682,7 @@ function metricOptions(selected, exclude) {
 
 /* ---- goal editor ---- */
 function openGoal(id, presetMetric) {
+  if (needInd()) return;
   const g0 = DB.goals.find(g => g.id === id);
   const g = g0 ? { ...g0 } : { id: uid(), metric: presetMetric || 'revenue', period: 'month', target: 0 };
   const shown = () => { const m = MX[g.metric]; return m && m.fmt === 'pct' ? +(g.target * 100).toFixed(4) : g.target; };
@@ -3636,6 +3721,7 @@ function openGoal(id, presetMetric) {
 
 /* ---- custom metric editor ---- */
 function openCustom(id) {
+  if (needInd()) return;
   const c0 = DB.custom.find(c => c.id === id);
   const cm = c0 ? { ...c0 } : { id: uid(), name: '', a: 'revenue', b: DB.stages.find(s => s.id === 'meeting') ? 'meeting' : firstStage(), fmt: 'money', better: 'up' };
   const self = 'custom:' + cm.id;
@@ -3676,6 +3762,7 @@ function openCustom(id) {
 
 /* ---- A/B test editor ---- */
 function openTest(id) {
+  if (needInd()) return;
   const t0 = DB.tests.find(x => x.id === id);
   const draft = t0 ? { ...t0, variants: t0.variants.map(v => ({ ...v })) } : { id: uid(), name: '', variants: [{ id: uid(), name: 'A' }, { id: uid(), name: 'B' }] };
   const sh = openSheet({
@@ -4236,13 +4323,15 @@ document.addEventListener('click', async e => {
     return;
   }
   const ind = el.closest('[data-ind]');
-  if (ind) { if (ind.dataset.ind === ACT) openIndustry(ACT); else switchIndustry(ind.dataset.ind); return; }
+  if (ind) { if (ind.dataset.ind === ACT) { if (ACT !== 'all') openIndustry(ACT); } else switchIndustry(ind.dataset.ind); return; }
   const ied = el.closest('[data-indedit]');
   if (ied) { openIndustry(ied.dataset.indedit); return; }
   const act = el.closest('[data-act]');
   if (!act) return;
+  if (['import', 'sample', 'erase', 'addstage', 'hzphoto', 'hzphotodel', 'r100plus'].includes(act.dataset.act) && needInd()) return;
   switch (act.dataset.act) {
     case 'newind': openIndustry(); break;
+    case 'indpick': openIndPick(); break;
     case 'add': openEntry(); break;
     case 'addq': openEntry(quickKey()); break;
     case 'newtest': openTest(); break;
