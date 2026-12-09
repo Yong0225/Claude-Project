@@ -316,6 +316,82 @@ svg{display:block}
 .fn-x{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--fill2);border:0;border-radius:12px;padding:10px 12px;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .fn-x span{font-size:12px;color:var(--text2)}
 .fn-x b{font-size:17px;font-weight:600}
+.xcard{cursor:pointer}
+.xtop{gap:10px;margin-bottom:12px}
+.xpill{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap;margin-right:4px;vertical-align:1px}
+.xpill.run{color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent)}
+.xpill.done{color:var(--text2);background:var(--fill2)}
+.xrow{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:15px;letter-spacing:-.01em}
+.xrow i,.xdot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+.xrow .xn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xrow b{font-weight:600}
+.xw{font-size:12px;color:var(--text2);min-width:74px;text-align:right}
+.xw.up,.xl.up,.tl-imp .up{color:var(--green)}
+.xw.down,.xl.down,.tl-imp .down{color:var(--red)}
+.xprog{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin:12px 0 6px}
+.xprog.ok i{background:var(--green)}
+.xprog i{display:block;height:100%;background:var(--blue);border-radius:3px;transition:width .6s var(--ease)}
+.xverdict{display:flex;gap:7px;align-items:flex-start;margin-top:10px;font-size:13px;line-height:1.4;color:var(--text2)}
+.xverdict svg{width:14px;height:14px;flex:none;margin-top:2px}
+.xverdict.win,.xverdict.ctl,.xverdict.done{color:var(--green)}
+.xverdict.lead,.xverdict.ctlLead{color:var(--orange)}
+.xbanner{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.45;background:var(--fill2)}
+.xbanner svg{width:18px;height:18px;flex:none;margin-top:1px;color:var(--text2)}
+.xbanner p{margin:4px 0 0;color:var(--text2);white-space:pre-wrap}
+.xbanner.win,.xbanner.ctl,.xbanner.done,.xbanner.better{background:color-mix(in srgb,var(--green-t) 14%,transparent)}
+.xbanner.win svg,.xbanner.ctl svg,.xbanner.done svg,.xbanner.better svg{color:var(--green)}
+.xbanner.lead,.xbanner.ctlLead,.xbanner.wait{background:color-mix(in srgb,var(--orange) 12%,transparent)}
+.xbanner.lead svg,.xbanner.ctlLead svg,.xbanner.wait svg{color:var(--orange)}
+.xbanner.worse{background:color-mix(in srgb,var(--red) 12%,transparent)}
+.xbanner.worse svg{color:var(--red)}
+.xhyp{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--blue);background:var(--fill2);border-radius:0 10px 10px 0;font-size:14px;line-height:1.45;white-space:pre-wrap}
+.xhyp span{display:block;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:2px;letter-spacing:.02em}
+.xscore{padding-top:4px;padding-bottom:4px}
+.xsc{padding:12px 0;border-top:.5px solid var(--sep)}
+.xsc:first-child{border-top:0}
+.xsc .xsn{font-size:15px;margin:0 6px 0 8px}
+.xsc .tsub{font-size:11px;color:var(--text3)}
+.xr{font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.xl{font-size:18px;font-weight:600}
+.cibar{position:relative;height:14px;margin-top:10px}
+.cibar .z{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--text3)}
+.cibar .r{position:absolute;top:4px;height:6px;border-radius:3px;background:var(--text3);opacity:.5}
+.cibar .p{position:absolute;top:1px;width:3px;height:12px;margin-left:-1.5px;border-radius:2px;background:var(--text2)}
+.cibar.up .r,.cibar.up .p{background:var(--green)}
+.cibar.down .r,.cibar.down .p{background:var(--red)}
+.xcum{width:100%;height:auto;display:block;overflow:visible}
+.xcum .ax{font-size:10px;fill:var(--text3)}
+.xcum .gl{stroke:var(--sep);stroke-width:1}
+.xleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--text2);margin-top:6px}
+.xleg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.xradio{width:20px;height:20px;accent-color:var(--blue);margin:0 10px 0 0;flex:none}
+.xres{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.xres .btn.on{background:var(--text);color:var(--bg)}
+.tl{padding-top:4px;padding-bottom:4px}
+.tl-it{display:flex;align-items:flex-start;gap:12px;position:relative;padding:12px 0;cursor:pointer}
+.tl-it::before{content:"";position:absolute;left:5px;top:0;bottom:0;width:2px;background:var(--sep)}
+.tl-it:first-child::before{top:18px}
+.tl-it:last-child::before{bottom:auto;height:18px}
+.tl-it:only-child::before{display:none}
+.tl-dot{position:relative;z-index:1;flex:none;width:12px;height:12px;border-radius:50%;margin-top:3px;background:var(--text3);box-shadow:0 0 0 3px var(--card)}
+.tl-dot.better{background:var(--green)}
+.tl-dot.worse{background:var(--red)}
+.tl-dot.wait{background:var(--orange)}
+.tl-b{flex:1;min-width:0}
+.tl-top{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--text2)}
+.tl-n{font-size:16px;font-weight:600;letter-spacing:-.015em;margin-top:2px}
+.tl-imp{font-size:13px;color:var(--text2);margin-top:3px}
+.tl-imp b{color:var(--text);font-weight:600}
+.tl-chips{display:flex;flex-wrap:wrap;gap:6px}
+.tl-it .cv{width:8px;height:14px;color:var(--text3);flex:none;margin-top:6px}
+.ctag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);white-space:nowrap}
+.ctypes{flex-wrap:wrap}
+.chart .mk line{stroke:var(--orange);stroke-width:1.5;stroke-dasharray:3 3}
+.chart .mk circle{fill:var(--orange)}
+.chart .bands line{stroke:var(--text2);stroke-width:1.5;stroke-dasharray:6 4}
+.chart .bands text{font-size:10px;fill:var(--text2)}
+.tip .mkn{display:block;color:var(--orange);font-weight:600;max-width:200px;white-space:normal}
+.mkkey{display:inline-block;width:0;height:11px;border-left:1.5px dashed var(--orange);margin-right:7px;vertical-align:-1px}
 .chg-hero{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:var(--fill2)}
 .chg-hero .nm{width:100%;font-size:12px;color:var(--text2)}
 .chg-hero b{font-size:20px;font-weight:600}
@@ -664,20 +740,54 @@ const I18N = {
     'ch.before':'Before','ch.after':'After','ch.change':'Change','ch.target':'Target','ch.span':'{a} days before vs {b} days after','ch.untilNext':'after stops at the next change',
     'ch.noAfter':'Nothing logged since this change yet.','ch.noBefore':'Nothing logged before this change, so there is nothing to compare with.',
     'ch.better':'Better · 95% confidence','ch.worse':'Worse · 95% confidence','ch.tie':'No clear change yet','ch.perDay':'/ day',
-    'ch.foot':'Before = the same number of days right before the change (at least 7, never before the previous change). After = from the change to today, or to the next change, so each change is measured on its own. Counts are per day so different lengths compare fairly. Rates get a verdict with a two-proportion z-test (95% confidence) once both sides have at least 30 in the base number. A/B test numbers are left out.',
+    'ch.foot':'Before = the same number of days right before the change (at least 7, never before the previous change). After = from the change to today, or to the next change, so each change is measured on its own. Rates are judged on their counts (Bayesian chance it improved); counts and money are judged day by day. A verdict needs 7 days after and, for rates, 30 in the base number on each side. A/B test numbers are left out.',
     'hz.changes':'Fix the constraint one change at a time. Log it, then watch the step it should move.',
     'kp.shared':'The cards and their order are the same in every industry.',
     'tv.new':'New test','tv.edit':'Edit test','tv.name':'Name','tv.namePh':'e.g. Email opener',
-    'tv.variants':'Variants','tv.variantPh':'e.g. Compliment opener','tv.addVariant':'Add variant',
-    'tv.variantsF':'Pick the variant when you log numbers. Numbers logged under a variant still count toward your totals.',
+    'tv.variants':'Versions','tv.variantPh':'e.g. Compliment opener','tv.addVariant':'Add version',
+    'tv.variantsF':'The first version is the control (what you do now); every other version is compared with it. In Log, pick a version, then log its numbers. A/B test numbers never count in your totals.',
     'tv.delete':'Delete test','tv.deleted':'Test deleted',
     'tv.delQ':'Delete this test? Numbers already logged stay in your totals — they just won’t be compared by variant anymore.',
     'tv.empty.h':'Find out what actually works',
-    'tv.empty.p':'Test different openers, subject lines or offers. Log numbers under each variant and Pulse compares open, reply and close rates side by side — and tells you when a difference is real.',
+    'tv.empty.p':'Run it like an experiment: write a hypothesis, pick the one rate it should move, then log numbers under each version. Pulse shows each version’s chance to beat the control, how many more numbers you need, and when to call a winner.',
     'tv.noData':'Nothing logged for this test in this period yet. In Log, pick a variant, then tap +.',
     'tv.count':'{s}','tv.sig':'{v} wins · 95% confidence','tv.tie':'No clear winner yet','tv.small':'Too few to tell',
-    'tv.foot':'A winner is called with a two-proportion z-test (95% confidence) between the best and runner-up variant, and only once both have at least 30 in the base number. A/B test numbers are a sandbox: they never count in your funnel, totals or goals.',
+    'tv.foot':'Each test is measured from its start date on its own primary metric. A/B test numbers are a sandbox: they never count in your funnel, totals or goals.',
     'tv.variant':'Test variant','tv.none':'No variant','tv.gone':'Deleted variant',
+    'tv.ctlPh':'What you do now',
+    'xv.hyp':'Hypothesis','xv.hypPh':'If I … then … will go up, because …','xv.hypF':'Write down what you expect before you start, so the result can’t talk you into a story afterwards.',
+    'xv.measure':'Measure','xv.primary':'Primary metric','xv.start':'Start date','xv.mde':'Smallest lift that matters',
+    'xv.mdeHelp':'Pulse works out how many numbers each version needs before it can spot a lift this big. Smaller lifts need far more numbers.',
+    'xv.mdeF':'Sized to spot a {d} lift (95% confidence, 80% power).',
+    'xv.ctl':'control','xv.base':'baseline','xv.winS':'{p} to beat','xv.day':'Day {n}','xv.running':'Running','xv.ended':'Ended','xv.today':'today','xv.span':'{a} – {b} · {n} days',
+    'xv.prog':'Sample {p} · each version needs about {n} {s}','xv.progOk':'Enough numbers to trust a gap this big ({n} {s} per version)',
+    'xv.v.nodata':'No numbers yet. In Log, pick a version of this test and log its numbers.',
+    'xv.v.collect':'Collecting: each version needs about {n} more {s} before a {d} lift shows.',
+    'xv.v.lead':'{v} is ahead ({p} chance to beat the control), but the sample is only {g}. Calling it now is how tests fool you, so keep going.',
+    'xv.v.win':'{v} wins: {p} chance it beats the control, {m} {l}. You can end the test and switch to {v}.',
+    'xv.v.ctlLead':'The control is ahead so far, but the sample is only {g}. Keep going.',
+    'xv.v.ctl':'The control wins: no new version beat it. Keep what you do now.',
+    'xv.v.flat':'No real difference: the sample is big enough and the gap is under {d}. Keep whichever is easier to do.',
+    'xv.cum':'Over time','xv.steps':'Every step','xv.end':'End test','xv.reopen':'Run it again','xv.reopened':'Test running again',
+    'xv.keep':'Which version do you keep?','xv.use':'Keep {v}','xv.useNone':'No winner, keep doing what I did',
+    'xv.learn':'What did you learn?','xv.learnPh':'e.g. Openers that compliment their photos get twice the replies. Use it for every message.',
+    'xv.shipped':'Kept {v}','xv.keptNone':'No winner, nothing changed',
+    'xv.noneRun':'No test running. Start one to compare two ways of doing something.','xv.noneDone':'No ended tests yet.',
+    'xv.tabRun':'Running · {n}','xv.tabDone':'Ended · {n}',
+    'xv.howto':'How to read it: “to beat” is the chance a version really does better than the control on the primary metric (Bayesian, from the counts so far). The range under the lift is its 95% interval: if it crosses 0, the gap could still be luck. A winner is called at 95% once every version has enough numbers to trust a gap that size: a big gap needs fewer, a gap near the smallest lift that matters needs the full sample shown on the bar. Stopping on an early lucky streak is the most common way tests go wrong.',
+    'ch.type':'Type','ct.sales':'Sales process','ct.offer':'Offer','ct.mkt':'Marketing','ct.price':'Pricing','ct.product':'Product','ct.ops':'Operations','ct.other':'Other',
+    'ch.chart':'Metric over time','ch.chartF':'= a change. Weekly; tap a metric to switch, drag on the chart to read a week.',
+    'ch.daily':'day by day','ch.dailyF':'Flat dashed lines: the average before and after. The orange line is the day of the change.',
+    'ch.allSteps':'Every step, before vs after','ch.resQ':'What did you do with it?','ch.res.keep':'Kept','ch.res.revert':'Rolled back',
+    'ch.k.better':'Worked','ch.k.worse':'Made it worse','ch.k.flat':'No clear change','ch.k.wait':'Watching',
+    'ch.v.better':'It worked: {m} went from {b} to {a} ({l}). {p} sure it isn’t luck.',
+    'ch.v.worse':'It made things worse: {m} went from {b} to {a} ({l}). {p} sure it’s real. Think about rolling it back.',
+    'ch.v.flat':'No clear change after {d} days: {m} went from {b} to {a} ({l}), which could still be luck.',
+    'ch.v.wait':'Watching: {d} days since the change. Give it at least 7 days{need} before judging. So far {m}: {b} → {a}.',
+    'ch.v.needN':' and 30 {s} on each side',
+    'ch.v.info':'{m} went from {b} to {a} ({l}). This metric doesn’t get a confidence check, so read it with the other steps.',
+    'ch.v.none':'No target metric set. Every step is compared below; edit the change to pick the metric it should move.',
+    'ch.editF':'Log one change at a time and the day it started. Pulse compares the days before with the days after, and marks the change on your charts.',
     'log.qvHint':'Logged under this variant only: A/B test numbers stay in the A/B test and never change your funnel or totals.',
 
     'sync.st.outdated':'Pulse was updated — refresh this page',
@@ -935,20 +1045,54 @@ const I18N = {
     'ch.before':'改之前','ch.after':'改之后','ch.change':'变化','ch.target':'目标','ch.span':'改之前 {a} 天 vs 改之后 {b} 天','ch.untilNext':'改之后算到下一个改动为止',
     'ch.noAfter':'改动之后还没有记录。','ch.noBefore':'改动之前没有记录，没有东西可以比较。',
     'ch.better':'明显变好 · 95% 置信','ch.worse':'明显变差 · 95% 置信','ch.tie':'还看不出差别','ch.perDay':'/ 天',
-    'ch.foot':'改之前 = 改动前紧挨着的同样天数（至少 7 天，不会早于上一个改动）。改之后 = 从改动那天到今天，或到下一个改动为止，所以每个改动都单独计算。数量按每天平均，天数不同也能公平比较。转化率在两边的基数都至少 30 时，用双比例 z 检验（95% 置信）下结论。A/B 测试的数据不算在内。',
+    'ch.foot':'改之前 = 改动前紧挨着的同样天数（至少 7 天，不会早于上一个改动）。改之后 = 从改动那天到今天，或到下一个改动前一天，所以每个改动单独衡量。比率按次数判断（贝叶斯：真的变好的概率），数量和金额按每天的数字判断。要改之后满 7 天，比率还要前后各有 30 个基数，才会下结论。A/B 测试的数字不计入。',
     'hz.changes':'一次只改一个地方来解决 constraint。记下来，再看它该推动的那一步有没有变。',
     'kp.shared':'六个格子和顺序在所有行业都一样。',
     'tv.new':'新建测试','tv.edit':'编辑测试','tv.name':'名称','tv.namePh':'例如：开场白',
-    'tv.variants':'版本','tv.variantPh':'例如：赞美式开场','tv.addVariant':'添加版本',
-    'tv.variantsF':'记录数据时选择版本。记在版本下的数字同样计入总数。',
+    'tv.variants':'版本','tv.variantPh':'例如：先夸照片的开场白','tv.addVariant':'新增版本',
+    'tv.variantsF':'第一个版本是对照（你现在的做法），其他版本都和它比。在「记录」里选版本，再记数字。A/B 测试的数字不会计入总数。',
     'tv.delete':'删除测试','tv.deleted':'已删除测试',
     'tv.delQ':'删除这个测试？已记录的数字仍会计入总数，只是不再按版本对比。',
     'tv.empty.h':'找出真正有效的做法',
-    'tv.empty.p':'测试不同的开场白、邮件标题或报价方案。在每个版本下记录数字，Pulse 会并排对比打开率、回复率、成交率，并告诉你差距是不是真的。',
+    'tv.empty.p':'像做实验一样测：先写假设，选一个它应该提高的比率，然后在每个版本下记数字。Pulse 会显示每个版本胜过对照的概率、还需要多少数据，以及什么时候可以宣布赢家。',
     'tv.noData':'这段时间还没有这个测试的数据。去「记录」选择版本，再点 +。',
     'tv.count':'{s}','tv.sig':'{v} 胜出 · 95% 置信','tv.tie':'差距还不显著','tv.small':'样本太少',
-    'tv.foot':'胜出的判断用双比例 z 检验（95% 置信）比较最好和第二好的版本，并且两者的基数都至少 30 才会下结论。A/B 测试的数据是独立的沙盒：不会算进漏斗、总数和目标。',
+    'tv.foot':'每个测试从开始日期算起，用它自己的主要指标比较。A/B 测试的数字是沙盒：不会计入漏斗、总数或目标。',
     'tv.variant':'测试版本','tv.none':'不分版本','tv.gone':'已删除的版本',
+    'tv.ctlPh':'现在的做法',
+    'xv.hyp':'假设','xv.hypPh':'如果我……，那么……会提高，因为……','xv.hypF':'开始前先写下你预期会发生什么，免得结果出来后被自己的说法带着走。',
+    'xv.measure':'衡量','xv.primary':'主要指标','xv.start':'开始日期','xv.mde':'最小有意义的提升',
+    'xv.mdeHelp':'Pulse 会算出每个版本要多少数据，才看得出这么大的提升。提升越小，需要的数据越多。',
+    'xv.mdeF':'按看出 {d} 的提升来算（95% 置信度，80% 检验力）。',
+    'xv.ctl':'对照','xv.base':'基准','xv.winS':'胜率 {p}','xv.day':'第 {n} 天','xv.running':'进行中','xv.ended':'已结束','xv.today':'今天','xv.span':'{a} – {b} · 共 {n} 天',
+    'xv.prog':'样本 {p} · 每个版本需要约 {n} 个{s}','xv.progOk':'数据已经足够支撑这么大的差距（每个版本 {n} 个{s}）',
+    'xv.v.nodata':'还没有数据。在「记录」里选这个测试的版本，再记数字。',
+    'xv.v.collect':'收集中：每个版本还需要约 {n} 个{s}，才看得出 {d} 的提升。',
+    'xv.v.lead':'{v} 暂时领先（胜过对照的概率 {p}），但样本才到 {g}。现在下结论最容易被运气骗，继续跑。',
+    'xv.v.win':'{v} 胜出：有 {p} 的概率胜过对照，{m} {l}。可以结束测试，改用 {v}。',
+    'xv.v.ctlLead':'对照版暂时领先，但样本才到 {g}，继续跑。',
+    'xv.v.ctl':'对照版胜出：新版本都没赢，保留现在的做法。',
+    'xv.v.flat':'没有明显差别：样本够了，差距小于 {d}。选做起来简单的那个就好。',
+    'xv.cum':'累计走势','xv.steps':'每一步对比','xv.end':'结束测试','xv.reopen':'重新开始','xv.reopened':'测试已重新开始',
+    'xv.keep':'保留哪个版本？','xv.use':'用 {v}','xv.useNone':'没有赢家，维持原样',
+    'xv.learn':'学到了什么？','xv.learnPh':'例如：先夸照片的开场白回复率高一倍，以后每条都这样开头。',
+    'xv.shipped':'已改用 {v}','xv.keptNone':'没有赢家，维持原样',
+    'xv.noneRun':'没有进行中的测试。新建一个，比较两种做法。','xv.noneDone':'还没有结束的测试。',
+    'xv.tabRun':'进行中 · {n}','xv.tabDone':'已结束 · {n}',
+    'xv.howto':'怎么看：「胜率」是这个版本在主要指标上真的比对照好的概率（按目前的数字用贝叶斯方法算）。提升下面的范围是 95% 区间：如果跨过 0，差距还可能只是运气。胜率到 95%，并且每个版本的数据够支撑这么大的差距，才算真的赢：差距越大需要的数据越少，差距接近最小有意义的提升时，就要到进度条上的完整样本。碰到一段好运就停，是测试最常见的错。',
+    'ch.type':'类型','ct.sales':'销售流程','ct.offer':'Offer','ct.mkt':'营销获客','ct.price':'定价','ct.product':'产品服务','ct.ops':'运营','ct.other':'其他',
+    'ch.chart':'指标走势','ch.chartF':'= 一个改动。按周显示；点上面的指标切换，在图上拖动看每周的数字。',
+    'ch.daily':'每天','ch.dailyF':'两条横虚线是改之前和改之后的平均值，橙色竖线是改动那天。',
+    'ch.allSteps':'每一步前后对比','ch.resQ':'这个改动后来怎样？','ch.res.keep':'保留了','ch.res.revert':'撤回了',
+    'ch.k.better':'有效','ch.k.worse':'变差','ch.k.flat':'没有明显变化','ch.k.wait':'观察中',
+    'ch.v.better':'有效：{m} 从 {b} 变成 {a}（{l}），有 {p} 的把握不是运气。',
+    'ch.v.worse':'变差了：{m} 从 {b} 变成 {a}（{l}），有 {p} 的把握是真的变差。考虑撤回。',
+    'ch.v.flat':'改了 {d} 天，没有明显变化：{m} 从 {b} 到 {a}（{l}），这点差别可能只是运气。',
+    'ch.v.wait':'观察中：改了 {d} 天。至少要 7 天{need}再下结论。目前 {m}：{b} → {a}。',
+    'ch.v.needN':'，并且前后各有 30 个{s}',
+    'ch.v.info':'{m} 从 {b} 变成 {a}（{l}）。这个指标不做把握度判断，请配合下面每一步一起看。',
+    'ch.v.none':'没有设定目标指标，下面列出每一步的前后对比。编辑这个改动可以选它应该影响的指标。',
+    'ch.editF':'一次记一个改动，以及开始的日期。Pulse 会比较改之前和改之后的天数，并在图表上标出这个改动。',
     'log.qvHint':'只记在这个版本下：A/B 测试的数字只在 A/B 测试里比较，不会算进漏斗和总数。',
 
     'sync.st.outdated':'Pulse 已更新，请刷新页面',
@@ -1089,7 +1233,7 @@ function cleanItems(list, cats) {
   return out;
 }
 const DEFAULT_STAGES = ['leads', 'contacted', 'opened', 'replied', 'meeting', 'proposal', 'won'];
-const DATA_FV = 10;   // data format version; the server refuses pushes from pages that write an older one (3: positive replies, 4: referrals, 5: negative replies, 6: industries, 7: named cost items, 8: named revenue items, 9: change log, units sold, contract value sold, 10: % paid up front per new-client payment)
+const DATA_FV = 11;   // data format version; the server refuses pushes from pages that write an older one (3: positive replies, 4: referrals, 5: negative replies, 6: industries, 7: named cost items, 8: named revenue items, 9: change log, units sold, contract value sold, 10: % paid up front per new-client payment, 11: A/B test hypothesis / metric / status, change types)
 /* positive ("pos"), referral ("ref": "talk to our manager") and negative ("neg") replies are logged as
    parts of the "replied" stage; whatever is left over is unclassified */
 const POS = 'pos', REF = 'ref', NEG = 'neg', SPLIT = [POS, REF, NEG];
@@ -1122,6 +1266,7 @@ function cleanVals(v) {
   if (v && typeof v === 'object') for (const k in v) { const n = +v[k]; if (isFinite(n) && n !== 0) o[k] = n; }
   return o;
 }
+const isDay = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
 function normalize(d, isWs) {
   if (!d || typeof d !== 'object' || !Array.isArray(d.entries)) throw new Error('invalid');
   const base = defaultDB();
@@ -1161,13 +1306,20 @@ function normalize(d, isWs) {
     stages: stages.length >= 2 ? stages : base.stages,
     entries: [...byKey.values()].sort(byEntry),
     su: +d.su || 0, setu: +d.setu || 0, nu: +d.nu || 0, del: cleanDel(d.del), names,
+    // A/B tests: hypothesis, primary metric, start / end, smallest lift that matters (%), status 'done' + kept version + what was learned
     tests: (d.tests || []).filter(x => x && x.id && Array.isArray(x.variants)).map(x => ({
       id: String(x.id), name: String(x.name || ''), u: +x.u || 0,
-      variants: x.variants.filter(v => v && v.id).map(v => ({ id: String(v.id), name: String(v.name || '') }))
+      variants: x.variants.filter(v => v && v.id).map(v => ({ id: String(v.id), name: String(v.name || '') })),
+      ...(x.hyp ? { hyp: String(x.hyp).slice(0, 300) } : {}), ...(x.metric ? { metric: String(x.metric) } : {}),
+      ...(isDay(x.start) ? { start: x.start } : {}), ...(isDay(x.end) ? { end: x.end } : {}),
+      ...(+x.mde > 0 ? { mde: clamp(Math.round(+x.mde), 1, 500) } : {}),
+      ...(x.status === 'done' ? { status: 'done' } : {}), ...(x.win ? { win: String(x.win) } : {}), ...(x.learn ? { learn: String(x.learn).slice(0, 500) } : {})
     })),
-    changes: (d.changes || []).filter(x => x && x.id && /^\d{4}-\d{2}-\d{2}$/.test(x.date)).map(x => ({
+    // change log: type of change and whether it was kept or rolled back
+    changes: (d.changes || []).filter(x => x && x.id && isDay(x.date)).map(x => ({
       id: String(x.id), date: x.date, name: String(x.name || '').slice(0, 80), note: String(x.note || '').slice(0, 300),
-      metric: x.metric ? String(x.metric) : '', u: +x.u || 0
+      metric: x.metric ? String(x.metric) : '', u: +x.u || 0,
+      ...(x.type ? { type: String(x.type).slice(0, 20) } : {}), ...(x.res === 'keep' || x.res === 'revert' ? { res: x.res } : {})
     })),
     goals: (d.goals || []).filter(g => g && g.metric).map(g => ({
       id: String(g.id || uid()), metric: String(g.metric), u: +g.u || 0,
@@ -2326,7 +2478,7 @@ class Chart {
   constructor() {
     this.el = document.createElement('div'); this.el.className = 'chart';
     this.el.innerHTML = `<svg><defs><linearGradient id="" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-opacity=".22"/><stop offset="1" stop-opacity="0"/></linearGradient></defs>
-      <g class="grid"></g><g class="bars"></g><path class="area"/><path class="ln"/><line class="cur"/><circle class="dot" r="5" stroke-width="2.5"/><g class="xax"></g></svg>
+      <g class="grid"></g><g class="bars"></g><path class="area"/><path class="ln"/><g class="bands"></g><g class="mk"></g><line class="cur"/><circle class="dot" r="5" stroke-width="2.5"/><g class="xax"></g></svg>
       <div class="tip"></div><div class="empty-chart hide"></div>`;
     this.gid = 'g' + uid(); const lg = this.el.querySelector('linearGradient'); lg.id = this.gid;
     this.q = s => this.el.querySelector(s);
@@ -2423,6 +2575,13 @@ class Chart {
       ar.setAttribute('d', pts.length > 1 ? `${d}L${pts[pts.length - 1][0]},${Y(Math.max(0, min))}L${pts[0][0]},${Y(Math.max(0, min))}Z` : '');
       ar.style.opacity = I;
     }
+    // annotations: a dashed line on each change, and average lines over a span (before / after)
+    const seen = new Set();
+    this.q('.mk').innerHTML = (this.data.marks || []).filter(k => !seen.has(k.i) && seen.add(k.i)).map(k => { const x = X(k.i);
+      return `<line x1="${x}" x2="${x}" y1="${tp}" y2="${H - b}"/><circle cx="${x}" cy="${tp}" r="3.5"/>`; }).join('');
+    this.q('.bands').innerHTML = (this.data.bands || []).filter(d => fin(d.v) && d.i1 >= d.i0 && d.i0 >= 0).map(d => {
+      const y = Y(d.v), x0 = X(d.i0) - (bar ? step / 2 : 0), x1 = X(d.i1) + (bar ? step / 2 : 0);
+      return `<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" style="opacity:${I}"/><text x="${x0 + 2}" y="${y - 5}" style="opacity:${I}">${esc(d.n || '')} ${esc(fmtVal(d.v, this.data.fmt, true))}</text>`; }).join('');
     if (this.hi != null) this.placeCursor(this.hi);
   }
   scrub(e) {
@@ -2441,7 +2600,8 @@ class Chart {
     const showDot = v != null && this.data.kind !== 'bar';
     dot.style.display = showDot ? '' : 'none';
     if (showDot) { dot.setAttribute('cx', cx); dot.setAttribute('cy', this._Y(this.current()[i])); }
-    tip.innerHTML = `<span class="muted">${esc(this.data.labels[i] || '')}</span><b class="num">${esc(fmtVal(v, this.data.fmt))}</b>`;
+    tip.innerHTML = `<span class="muted">${esc(this.data.labels[i] || '')}</span><b class="num">${esc(fmtVal(v, this.data.fmt))}</b>`
+      + (this.data.marks || []).filter(k => k.i === i).map(k => `<span class="mkn">${esc(k.n)}</span>`).join('');
     const tw = tip.offsetWidth || 90;
     tip.style.left = clamp(cx - tw / 2, 0, W - tw) + 'px';
     tip.style.top = '-54px';
@@ -2597,11 +2757,13 @@ function variantById(id) {
 const variantLabel = id => { const f = variantById(id); return f ? `${f.test.name} · ${f.v.name}` : t('tv.gone'); };
 function variantOptions(sel) {
   return `<option value="">${esc(t('tv.none'))}</option>` +
-    DB.tests.map(ts => `<optgroup label="${esc(ts.name)}">${ts.variants.map(v => `<option value="${esc(v.id)}" ${v.id === sel ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</optgroup>`).join('') +
+    DB.tests.filter(ts => !testDone(ts) || ts.variants.some(v => v.id === sel)).map(ts => `<optgroup label="${esc(ts.name)}">${ts.variants.map(v => `<option value="${esc(v.id)}" ${v.id === sel ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</optgroup>`).join('') +
     (sel && !variantById(sel) ? `<option value="${esc(sel)}" selected>${esc(t('tv.gone'))}</option>` : '');
 }
 /* the entry the Log tab points at: the selected day plus the selected test variant */
-const quickKey = () => UI.quick + (variantById(UI.qv) ? '|' + UI.qv : '');
+/* the variant the Log tab logs into: only a test that is still running */
+const curQv = () => { const f = variantById(UI.qv); return f && !testDone(f.test) ? UI.qv : ''; };
+const quickKey = () => UI.quick + (curQv() ? '|' + UI.qv : '');
 
 /* a metric name you tap to rename in place */
 const nameHTML = key => `<span class="ename" data-rename="${esc(key)}" contenteditable="true" spellcheck="false" autocapitalize="off" enterkeyhint="done">${esc(MX[key] ? MX[key].name() : key)}</span>`;
@@ -2949,7 +3111,7 @@ function mountTrend() {
   chart('trend').set({
     values: bs.map(b => b.from > td ? null : m.calc(ctxFor(b.from, b.to))),
     labels: bs.map(b => b.label), axis: bs.map(b => b.axis), fmt: m.fmt,
-    kind: m.additive ? 'bar' : 'line', color: colorOf(m.key), emptyText: t('mv.na')
+    kind: m.additive ? 'bar' : 'line', color: colorOf(m.key), emptyText: t('mv.na'), marks: marksFor(bs)
   });
 }
 function insights(c, pc, p) {
@@ -3029,8 +3191,8 @@ function entrySummary(e) {
   return parts.slice(0, 4).join(' · ');
 }
 function viewLog() {
-  const q = UI.quick, qv = variantById(UI.qv) ? UI.qv : '', e = findEntry(q, qv);
-  const vchips = DB.tests.length ? `<div class="chips" style="margin:4px 0 6px">${[['', t('tv.none')], ...DB.tests.flatMap(ts => ts.variants.map(v => [v.id, `${ts.name} · ${v.name}`]))]
+  const q = UI.quick, qv = curQv(), e = findEntry(q, qv), live = DB.tests.filter(ts => !testDone(ts));
+  const vchips = live.length ? `<div class="chips" style="margin:4px 0 6px">${[['', t('tv.none')], ...live.flatMap(ts => ts.variants.map(v => [v.id, `${ts.name} · ${v.name}`]))]
       .map(([id, label]) => `<button class="chip${id === qv ? ' on' : ''}" data-qvpick="${esc(id)}">${esc(label)}</button>`).join('')}</div>
     ${qv ? `<div class="small muted" style="margin:0 2px 2px">${esc(t('log.qvHint'))}</div>` : ''}` : '';
   const ctr = (id, label, sub) => `<div class="ctr${sub ? ' pos' : ''}"><div class="nm">${sub ? '↳ ' : ''}${nameHTML(id)}</div>
@@ -3063,7 +3225,7 @@ function viewLog() {
     </div>`}${hzOn() ? quoteCardHTML('log', 'vlk', { i: 2, style: 'margin-top:12px' }) : ''}</div>
     <div class="rise" style="--i:3">${DB.entries.length ? `<div class="h2" style="margin:0 0 -14px">${esc(t('log.history'))}</div>${hist}${more}` : `<div class="card hero-empty"><p style="margin:0">${esc(t('log.empty'))}</p></div>`}</div></div>`;
 }
-function setQuick(stageId, value, date = UI.quick, qv = variantById(UI.qv) ? UI.qv : '') {
+function setQuick(stageId, value, date = UI.quick, qv = curQv()) {
   if (needInd()) { const e0 = findEntry(date, qv); return e0 && e0.v[stageId] || 0; }
   const watch = hzOn() && !qv && date === today() && stageId === r100Stage();   // Rule of 100 milestones (A/B entries don't count)
   const before = watch ? r100State().today : 0;
@@ -3083,7 +3245,7 @@ function setQuick(stageId, value, date = UI.quick, qv = variantById(UI.qv) ? UI.
 /* ---- Metrics ---- */
 function viewMetrics() {
   const head = `<h1 class="lt">${esc(t('mv.title'))}</h1><p class="sub">${esc(bizLine())}</p>
-    <div class="mview" data-mount="seg:mview"></div>${UI.mview === 'changes' ? '' : '<div data-mount="period"></div>'}`;
+    <div class="mview" data-mount="seg:mview"></div>${UI.mview === 'metrics' ? '<div data-mount="period"></div>' : ''}`;
   if (UI.mview === 'tests') return head + viewTests();
   if (UI.mview === 'changes') return head + viewChanges();
   const r = curRange(), p = prevRange(), c = ctxFor(r.from, r.to), pc = p && ctxFor(p.from, p.to);
@@ -3103,17 +3265,150 @@ function viewMetrics() {
   return head + `<div class="metrics-cols">${body}</div>${hzOn() ? quoteCardHTML('mx', 'tmb', { i: 9, style: 'margin-top:18px' }) : ''}`;
 }
 
-/* ---- A/B tests ---- */
+/* ---- A/B tests, run the way experiment platforms do (Statsig, GrowthBook, Optimizely) ----
+   A test has a hypothesis, one primary metric (a rate), a control (the first variant) and one or more variants.
+   Each variant is compared with the control: the chance it really beats it (Bayesian), the lift with its 95%
+   interval, and how far the sample is from what's needed to see the smallest lift that matters (MDE). */
+const VCOL = ['var(--text3)', 'var(--blue)', 'var(--purple)', 'var(--orange)', 'var(--teal)', 'var(--pink)'];
+const vcol = i => VCOL[i % VCOL.length];
+function normCdf(x) {
+  const k = 1 / (1 + .2316419 * Math.abs(x)), d = .3989423 * Math.exp(-x * x / 2);
+  const p = d * k * (.3193815 + k * (-.3565638 + k * (1.781478 + k * (-1.821256 + k * 1.330274))));
+  return x > 0 ? 1 - p : p;
+}
 /* two-proportion z-test; |z| >= 1.96 means the gap is unlikely to be luck (95% confidence) */
 function zScore(x1, n1, x2, n2) {
   if (!n1 || !n2) return 0;
   const p = (x1 + x2) / (n1 + n2), se = Math.sqrt(p * (1 - p) * (1 / n1 + 1 / n2));
   return se ? Math.abs(x1 / n1 - x2 / n2) / se : 0;
 }
-function testCard(ts, r) {
+/* rate metrics a test can run on: which sums are the numerator (b) and the base (a) */
+function propOf(key) {
+  const st = DB.stages;
+  if (!key || !MX[key]) return null;
+  if (key === 'convOverall') return { a: st[0].id, b: st[st.length - 1].id };
+  if (key.startsWith('conv:')) { const i = st.findIndex(s => 'conv:' + s.id === key); return i > 0 ? { a: st[i - 1].id, b: st[i].id } : null; }
+  return { posRate: { a: '_pa', b: POS }, refRate: { a: '_pa', b: REF }, negRate: { a: '_pa', b: NEG }, posShare: { a: '_pr', b: POS } }[key] || null;
+}
+const propKeys = () => METRICS.filter(m => propOf(m.key)).map(m => m.key);
+const baseName = pr => pr.a === '_pa' ? stageName(stageById(posStages().a)) : pr.a === '_pr' ? stageName(stageById('replied')) : stageName(stageById(pr.a));
+/* one rate against another: Beta(1+x, 1+n−x) posteriors, normal approximation.
+   win = chance the second one is really better (better = lower for metrics where down is good) */
+function compareRates(xc, nc, xv, nv, down) {
+  if (!nc || !nv) return null;
+  const post = (x, n) => { const a = x + 1, b = n - x + 1, m = a / (a + b); return { m, v: m * (1 - m) / (a + b + 1) }; };
+  const C = post(xc, nc), V = post(xv, nv), sd = Math.sqrt(C.v + V.v), rc = xc / nc, rv = xv / nv;
+  let win = sd ? normCdf((V.m - C.m) / sd) : .5;
+  if (down) win = 1 - win;
+  return { rc, rv, win, lift: rc ? (rv - rc) / rc : null, lo: rc ? (rv - rc - 1.96 * sd) / rc : null, hi: rc ? (rv - rc + 1.96 * sd) / rc : null };
+}
+/* per-day numbers before vs after (Welch's t with a normal approximation): chance the after days are really better */
+function compareMeans(b, a, down) {
+  if (b.length < 2 || a.length < 2) return null;
+  const st = x => { const n = x.length, m = x.reduce((s, v) => s + v, 0) / n; return { n, m, v: x.reduce((s, y) => s + (y - m) ** 2, 0) / (n - 1) }; };
+  const B = st(b), A = st(a), se = Math.sqrt(B.v / B.n + A.v / A.n);
+  let win = se ? normCdf((A.m - B.m) / se) : A.m === B.m ? .5 : A.m > B.m ? 1 : 0;
+  if (down) win = 1 - win;
+  return { rc: B.m, rv: A.m, win, lift: B.m ? (A.m - B.m) / B.m : null, lo: B.m ? (A.m - B.m - 1.96 * se) / B.m : null, hi: B.m ? (A.m - B.m + 1.96 * se) / B.m : null };
+}
+/* how many each variant needs in its base number to spot a relative lift of mde (95% confidence, 80% power) */
+function sampleNeeded(p1, mde) {
+  p1 = clamp(p1, .002, .95);
+  const p2 = Math.min(.999, p1 * (1 + mde)), pb = (p1 + p2) / 2;
+  const z = 1.96 * Math.sqrt(2 * pb * (1 - pb)) + .8416 * Math.sqrt(p1 * (1 - p1) + p2 * (1 - p2));
+  return Math.ceil(z * z / (p2 - p1) ** 2);
+}
+const pctTxt = p => p >= .995 ? '>99%' : p <= .005 ? '<1%' : Math.round(p * 100) + '%';
+const sgnPct = v => v == null ? '—' : (v >= 0 ? '+' : '−') + fmtNum(Math.abs(v * 100), Math.abs(v) < .1 ? 1 : 0) + '%';
+const testDone = ts => ts.status === 'done';
+/* a test runs from its start (or its first logged number, if earlier) to its end, or today while it's running */
+function testSpan(ts) {
+  const ids = new Set(ts.variants.map(v => v.id));
+  const first = (DB.entries.find(e => e.t && ids.has(e.t)) || {}).date;   // entries are sorted by date
+  const from = [ts.start, first].filter(Boolean).sort()[0] || today();
+  const to = testDone(ts) && ts.end ? ts.end : today();
+  return { from, to: to < from ? from : to };
+}
+function testResult(ts) {
+  const sp = testSpan(ts), sums = ts.variants.map(v => sumRange(sp.from, sp.to, v.id).S);
+  let key = propOf(ts.metric) ? ts.metric : null;
+  if (!key) {   // tests from before the primary metric existed: the first step that has numbers
+    for (let i = 1; i < DB.stages.length && !key; i++) if (sums.some(S => S[DB.stages[i - 1].id] > 0)) key = 'conv:' + DB.stages[i].id;
+    key = key || 'conv:' + DB.stages[1].id;
+  }
+  const pr = propOf(key), m = MX[key], down = m.better === 'down';
+  const vs = ts.variants.map((v, i) => {
+    const x = sums[i][pr.b] || 0, n = sums[i][pr.a] || 0;
+    return { v, i, x, n, r: div(x, n), cmp: i ? compareRates(sums[0][pr.b] || 0, sums[0][pr.a] || 0, x, n, down) : null };
+  });
+  // baseline for the sample size: the control so far, else the business's last 90 days on this step
+  let base = vs[0].n >= 20 && vs[0].x ? vs[0].r : null;
+  if (!base) { const c = ctxFor(addDays(today(), -89), today(), true); base = div(c.S[pr.b], c.S[pr.a]) || .1; }
+  const mde = (ts.mde || 30) / 100, need = sampleNeeded(base, mde);
+  const nmin = Math.min(...vs.map(x => x.n)), prog = Math.min(1, nmin / need);
+  const rivals = vs.slice(1).filter(x => x.cmp), best = rivals.slice().sort((a, b) => b.cmp.win - a.cmp.win)[0];
+  let k = 'collect', w = null;
+  // like sequential testing: a big gap can be called before the full sample, once there's enough to see a lift that size
+  const enough = x => nmin >= 30 && nmin >= Math.min(need, sampleNeeded(base, Math.max(mde, Math.abs(x.cmp.lift || 0))));
+  if (!vs.some(x => x.n)) k = 'nodata';
+  else if (best && best.cmp.win >= .95) { k = enough(best) ? 'win' : 'lead'; w = best; }
+  else if (rivals.length && rivals.length === vs.length - 1 && rivals.every(x => x.cmp.win <= .05)) { k = rivals.every(enough) ? 'ctl' : 'ctlLead'; w = vs[0]; }
+  else if (prog >= 1) k = 'flat';
+  return { sp, sums, key, pr, m, vs, need, nmin, prog, mde, days: daysBetween(sp.from, sp.to) + 1, k, w };
+}
+function testVerdict(R) {
+  const w = R.w, p = { v: w && w.v.name, p: w && w.cmp ? pctTxt(w.cmp.win) : '', l: w && w.cmp ? sgnPct(w.cmp.lift) : '', m: R.m.name(),
+    n: fmtNum(Math.max(0, R.need - R.nmin)), s: baseName(R.pr), d: Math.round(R.mde * 100) + '%', g: Math.round(R.prog * 100) + '%' };
+  return t('xv.v.' + R.k, p);
+}
+const shippedText = ts => ts.win === 'none' || !ts.win ? t('xv.keptNone') : t('xv.shipped', { v: (ts.variants.find(v => v.id === ts.win) || { name: '?' }).name });
+const XICON = { win: 'check', ctl: 'check', lead: 'up', ctlLead: 'up', flat: 'minus', collect: 'info', nodata: 'info', done: 'check' };
+/* sample progress; once a gap is big enough to call, the bar is full whatever the planned sample */
+const progHTML = R => { const ok = R.k === 'win' || R.k === 'ctl';
+  return `<div class="xprog${ok ? ' ok' : ''}"><i style="width:${ok ? 100 : (R.prog * 100).toFixed(1)}%"></i></div>
+  <div class="small muted">${esc(ok ? t('xv.progOk', { n: fmtNum(R.nmin), s: baseName(R.pr) }) : t('xv.prog', { p: Math.round(R.prog * 100) + '%', n: fmtNum(R.need), s: baseName(R.pr) }))}</div>`; };
+function testCard(ts) {
+  const R = testResult(ts), done = testDone(ts);
+  const pill = done ? `<span class="xpill done">${esc(t('xv.ended'))}</span>` : `<span class="xpill run">${esc(t('xv.day', { n: R.days }))}</span>`;
+  const rows = R.vs.map(x => `<div class="xrow"><i style="background:${vcol(x.i)}"></i><span class="xn">${esc(x.v.name)}${x.i ? '' : ` <span class="muted">· ${esc(t('xv.ctl'))}</span>`}</span>
+      <b class="num">${esc(fmtVal(x.r, 'pct'))}</b><span class="xw num${x.cmp && x.cmp.win >= .95 ? ' up' : x.cmp && x.cmp.win <= .05 ? ' down' : ''}">${x.cmp ? esc(t('xv.winS', { p: pctTxt(x.cmp.win) })) : ''}</span></div>`).join('');
+  const foot = done ? `<div class="xverdict done">${icon('check', 2.6)}<span>${esc(shippedText(ts))}</span></div>`
+    : `${progHTML(R)}<div class="xverdict ${R.k}">${icon(XICON[R.k], 2.6)}<span>${esc(testVerdict(R))}</span></div>`;
+  return `<div class="card xcard tap" role="button" tabindex="0" data-open="test:${esc(ts.id)}">
+    <div class="srow"><b class="tt1">${esc(ts.name)}</b><span class="sp"></span>${pill}</div>
+    <div class="small muted" style="margin:3px 0 10px">${esc(t('xv.primary'))}: ${esc(R.m.name())}</div>${rows}${foot}</div>`;
+}
+/* the lift's 95% interval on a bar centred on "no change" */
+function ciBar(c) {
+  if (c.lo == null) return '';
+  const span = Math.max(.1, Math.abs(c.lo), Math.abs(c.hi)) * 1.15, X = v => clamp(50 + v / span * 50, 0, 100);
+  return `<div class="cibar ${c.win >= .95 ? 'up' : c.win <= .05 ? 'down' : ''}"><i class="z"></i><i class="r" style="left:${X(c.lo)}%;width:${Math.max(.8, X(c.hi) - X(c.lo))}%"></i><i class="p" style="left:${X(c.lift)}%"></i></div>`;
+}
+/* the primary rate added up day by day for each variant: the lines settle as the sample grows */
+function cumSVG(ts, R) {
+  const days = [];
+  for (let d = R.sp.from; d <= R.sp.to && days.length < 400; d = addDays(d, 1)) days.push(d);
+  if (days.length < 2) return '';
+  const xs = ts.variants.map(() => 0), ns = ts.variants.map(() => 0), ser = ts.variants.map(() => []);
+  for (const d of days) ts.variants.forEach((v, i) => {
+    const S = sumRange(d, d, v.id).S;
+    xs[i] += S[R.pr.b] || 0; ns[i] += S[R.pr.a] || 0; ser[i].push(ns[i] ? xs[i] / ns[i] : null);
+  });
+  const all = ser.flat().filter(v => v != null);
+  if (!all.length) return '';
+  const W = 340, H = 150, l = 2, r = 40, tp = 8, b = 20, iw = W - l - r, ih = H - tp - b, max = niceMax(Math.max(...all) * 1.1) || 1;
+  const X = i => l + iw * i / (days.length - 1), Y = v => tp + ih - v / max * ih;
+  let g = '';
+  for (let k = 0; k <= 2; k++) { const v = max * k / 2, y = Y(v); g += `<line class="gl" x1="${l}" x2="${W - r + 4}" y1="${y}" y2="${y}"${k ? ' stroke-dasharray="2 3"' : ''}/><text class="ax" x="${W - r + 8}" y="${y + 4}">${esc(fmtVal(v, 'pct', true))}</text>`; }
+  const paths = ser.map((s, i) => { let d = '', on = false; s.forEach((v, j) => { if (v == null) { on = false; return; } d += `${on ? 'L' : 'M'}${X(j).toFixed(1)},${Y(v).toFixed(1)}`; on = true; });
+    return `<path d="${d}" fill="none" stroke="${vcol(i)}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`; }).join('');
+  const ax = `<text class="ax" x="${l}" y="${H - 4}">${esc(fmtDay(days[0]))}</text><text class="ax" x="${W - r}" y="${H - 4}" text-anchor="end">${esc(fmtDay(days[days.length - 1]))}</text>`;
+  return `<svg class="xcum" viewBox="0 0 ${W} ${H}">${g}${paths}${ax}</svg>
+    <div class="xleg">${ts.variants.map((v, i) => `<span><i style="background:${vcol(i)}"></i>${esc(v.name)}</span>`).join('')}</div>`;
+}
+/* every funnel step side by side (secondary metrics) */
+function stepTable(ts, sums) {
   const vs = ts.variants, st = DB.stages;
-  const sums = vs.map(v => sumRange(r.from, r.to, v.id).S);
-  // compare conversion steps from the first stage logged under this test to the last one
   let last = -1;
   st.forEach((s, i) => { if (sums.some(S => S[s.id] > 0)) last = i; });
   const rows = [];
@@ -3123,8 +3418,7 @@ function testCard(ts, r) {
     if (b === 'replied' && MX.posRate) for (const [key, k] of [['posRate', POS], ['refRate', REF]])
       if (sums.some(S => S[k] > 0)) rows.push({ key, a: '_pa', b: k });
   }
-  const head = `<div class="srow"><b class="tt1">${esc(ts.name)}</b><span class="sp"></span><button class="link" data-open="test:${esc(ts.id)}">${esc(t('edit'))}</button></div>`;
-  if (!rows.length) return `<div class="card test">${head}<p class="small muted" style="margin:10px 0 2px">${esc(t('tv.noData'))}</p></div>`;
+  if (!rows.length) return '';
   const base = rows[0].a;
   const body = rows.map(row => {
     const rates = sums.map(S => div(S[row.b], S[row.a]));
@@ -3140,28 +3434,88 @@ function testCard(ts, r) {
     }
     const cells = sums.map((S, i) => `<td class="${i === best ? 'best' : ''}"><div class="num tv">${esc(fmtVal(rates[i], 'pct'))}</div>
       <div class="tsub num">${fmtNum(S[row.b])} / ${fmtNum(S[row.a])}</div><i class="tbar" style="--w:${top && rates[i] != null ? rates[i] / top * 100 : 0}%"></i></td>`).join('');
-    return `<tr><td><div>${nameHTML(row.key)}</div>${badge}</td>${cells}</tr>`;
+    return `<tr><td><div>${esc(MX[row.key] ? MX[row.key].name() : row.key)}</div>${badge}</td>${cells}</tr>`;
   }).join('');
-  // two variants fit a phone screen; more than that scrolls inside the card, never the page
-  return `<div class="card test">${head}<div class="tscroll"><table class="ttable" style="min-width:${112 + vs.length * 84}px">
+  return `<div class="tscroll"><table class="ttable" style="min-width:${112 + vs.length * 84}px">
     <thead><tr><th></th>${vs.map(v => `<th>${esc(v.name)}</th>`).join('')}</tr></thead>
-    <tbody><tr class="tn"><td class="muted">${esc(stageName(stageById(base)))}</td>${sums.map(S => `<td class="num muted">${fmtNum(S[base])}</td>`).join('')}</tr>${body}</tbody>
-  </table></div></div>`;
+    <tbody><tr class="tn"><td class="muted">${esc(base.startsWith('_') ? baseName({ a: base }) : stageName(stageById(base)))}</td>${sums.map(S => `<td class="num muted">${fmtNum(S[base])}</td>`).join('')}</tr>${body}</tbody>
+  </table></div>`;
 }
 function viewTests() {
-  const r = curRange();
-  if (!DB.tests.length) return `<div class="card hero-empty rise"><div class="big">${icon('flask', 2)}</div><h3>${esc(t('tv.empty.h'))}</h3><p>${esc(t('tv.empty.p'))}</p>
-    <div class="btns"><button class="btn" data-act="newtest">${icon('plus', 2.4)}${esc(t('tv.new'))}</button></div></div>
-    ${hzOn() ? quoteCardHTML('tests', 'to', { style: 'margin-top:14px' }) : ''}`;
-  return `${hzOn() ? `<div class="card rise" style="margin-bottom:12px">${coachHTML(t('hz.tests'))}</div>` : ''}<div class="grid">${DB.tests.map((ts, i) => `<div class="rise" style="--i:${i}">${testCard(ts, r)}</div>`).join('')}</div>
-    <div style="text-align:center;margin-top:18px"><button class="btn sec" data-act="newtest">${icon('plus', 2.4)}${esc(t('tv.new'))}</button></div>
-    <p class="gf" style="margin-top:16px">${esc(t('tv.foot'))}</p>
-    ${hzOn() ? quoteCardHTML('tests', 'to', { style: 'margin-top:14px' }) : ''}`;
+  const all = DB.tests, run = all.filter(x => !testDone(x)), done = all.filter(testDone);
+  const quote = hzOn() ? quoteCardHTML('tests', 'to', { style: 'margin-top:14px' }) : '';
+  if (!all.length) return `<div class="card hero-empty rise"><div class="big">${icon('flask', 2)}</div><h3>${esc(t('tv.empty.h'))}</h3><p>${esc(t('tv.empty.p'))}</p>
+    <div class="btns"><button class="btn" data-act="newtest">${icon('plus', 2.4)}${esc(t('tv.new'))}</button></div></div>${quote}`;
+  const tf = testTab(), list = tf === 'run' ? run : done;
+  return `${hzOn() ? `<div class="card rise" style="margin-bottom:12px">${coachHTML(t('hz.tests'))}</div>` : ''}
+    <div class="srow xtop"><div data-mount="seg:tf" style="flex:1;min-width:0"></div><button class="btn sec" data-act="newtest">${icon('plus', 2.4)}${esc(t('tv.new'))}</button></div>
+    ${list.length ? `<div class="grid">${list.map((ts, i) => `<div class="rise" style="--i:${i}">${testCard(ts)}</div>`).join('')}</div>`
+      : `<p class="muted" style="text-align:center;margin:28px 0">${esc(t(tf === 'run' ? 'xv.noneRun' : 'xv.noneDone'))}</p>`}
+    <p class="gf" style="margin-top:16px">${esc(t('tv.foot'))}</p>${quote}`;
+}
+const testTab = () => { const run = DB.tests.some(x => !testDone(x)), done = DB.tests.some(testDone); return UI.tf === 'done' && done ? 'done' : UI.tf === 'run' && run ? 'run' : run ? 'run' : 'done'; };
+/* the experiment page: verdict, scorecard, sample progress, cumulative chart, other steps, conclusion */
+function openTestView(id) {
+  const ts = DB.tests.find(x => x.id === id);
+  if (!ts) return;
+  const R = testResult(ts), done = testDone(ts), bn = baseName(R.pr);
+  const score = R.vs.map(x => {
+    const c = x.cmp, cls = c ? c.win >= .95 ? 'up' : c.win <= .05 ? 'down' : '' : '';
+    return `<div class="xsc"><div class="srow"><i class="xdot" style="background:${vcol(x.i)}"></i><b class="xsn">${esc(x.v.name)}</b>${x.i ? '' : `<span class="tbadge">${esc(t('xv.ctl'))}</span>`}
+        <span class="sp"></span>${c ? `<span class="tbadge ${cls === 'up' ? 'sig' : cls === 'down' ? 'bad' : ''}">${esc(t('xv.winS', { p: pctTxt(c.win) }))}</span>` : ''}</div>
+      <div class="srow" style="align-items:flex-end;margin-top:6px"><div><div class="num xr">${esc(fmtVal(x.r, 'pct'))}</div><div class="tsub num">${fmtNum(x.x)} / ${fmtNum(x.n)} ${esc(bn)}</div></div><span class="sp"></span>
+        ${c && c.lift != null ? `<div style="text-align:right"><b class="num xl ${cls}">${esc(sgnPct(c.lift))}</b><div class="tsub num">95%: ${esc(sgnPct(c.lo))} ~ ${esc(sgnPct(c.hi))}</div></div>`
+          : `<span class="tsub">${esc(x.i ? t('mv.na') : t('xv.base'))}</span>`}</div>${c ? ciBar(c) : ''}</div>`;
+  }).join('');
+  const cum = cumSVG(ts, R), steps = stepTable(ts, R.sums);
+  const banner = done ? `<div class="xbanner done">${icon('check', 2.6)}<div><b>${esc(shippedText(ts))}</b>${ts.learn ? `<p>${esc(ts.learn)}</p>` : ''}</div></div>`
+    : `<div class="xbanner ${R.k}">${icon(XICON[R.k], 2.6)}<div>${esc(testVerdict(R))}</div></div>`;
+  const body = `<div class="small muted">${done ? `<span class="xpill done">${esc(t('xv.ended'))}</span>` : `<span class="xpill run">${esc(t('xv.running'))}</span>`}
+      ${esc(t('xv.span', { a: fmtDay(R.sp.from), b: done ? fmtDay(R.sp.to) : t('xv.today'), n: R.days }))}</div>
+    ${ts.hyp ? `<div class="xhyp"><span>${esc(t('xv.hyp'))}</span>${esc(ts.hyp)}</div>` : ''}
+    ${banner}
+    <div class="gh">${esc(t('xv.primary'))} · ${esc(R.m.name())}</div><div class="card xscore">${score}</div>
+    ${done ? '' : `<div class="card" style="margin-top:12px">${progHTML(R)}<div class="small muted" style="margin-top:4px">${esc(t('xv.mdeF', { d: Math.round(R.mde * 100) + '%' }))}</div></div>`}
+    ${cum ? `<div class="gh">${esc(t('xv.cum'))}</div><div class="card">${cum}</div>` : ''}
+    ${steps ? `<div class="gh">${esc(t('xv.steps'))}</div><div class="card">${steps}</div>` : ''}
+    <div style="margin-top:22px;display:grid;gap:10px">${done ? `<button class="btn sec block" data-xreopen>${esc(t('xv.reopen'))}</button>` : `<button class="btn block" data-xend>${esc(t('xv.end'))}</button>`}
+      <button class="btn sec block" data-xedit>${esc(t('tv.edit'))}</button></div>
+    <p class="gf" style="margin-top:16px">${esc(t('xv.howto'))}</p>`;
+  const sh = openSheet({ title: ts.name, body, right: { label: t('done'), fn: api => api.close() } });
+  sh.body.addEventListener('click', e => {
+    if (e.target.closest('[data-xedit]')) { sh.close(); openTest(ts.id); }
+    else if (e.target.closest('[data-xend]')) { if (!needInd()) { sh.close(); openConclude(ts, R); } }
+    else if (e.target.closest('[data-xreopen]')) {
+      if (needInd()) return;
+      delete ts.status; delete ts.end; delete ts.win;
+      commit(); sh.close(); render(); openTestView(ts.id); toast(t('xv.reopened'));
+    }
+  });
+}
+/* ending a test: which version you keep, and what you learned */
+function openConclude(ts, R) {
+  const pre = R.w ? R.w.v.id : 'none';
+  const opts = [...ts.variants.map(v => [v.id, t('xv.use', { v: v.name })]), ['none', t('xv.useNone')]];
+  const sh = openSheet({
+    title: t('xv.end'), small: true, left: { label: t('cancel') }, right: { label: t('save'), fn: api => save(api) },
+    body: `<div class="xbanner ${R.k}" style="margin-top:0">${icon(XICON[R.k], 2.6)}<div>${esc(testVerdict(R))}</div></div>
+      <div class="gh">${esc(t('xv.keep'))}</div><div class="list">${opts.map(([v, l]) => `<label class="row"><input type="radio" name="xw" value="${esc(v)}" ${v === pre ? 'checked' : ''} class="xradio"><div class="bd"><div class="t1">${esc(l)}</div></div></label>`).join('')}</div>
+      <div class="gh">${esc(t('xv.learn'))}</div><div class="list"><div class="row"><textarea class="inl" data-xl rows="3" maxlength="500" style="width:100%;text-align:left;resize:vertical;min-height:64px" placeholder="${esc(t('xv.learnPh'))}">${esc(ts.learn || '')}</textarea></div></div>`
+  });
+  function save(api) {
+    ts.status = 'done'; ts.end = today();
+    ts.win = ($('input[name=xw]:checked', sh.body) || {}).value || 'none';
+    const l = $('[data-xl]', sh.body).value.trim(); if (l) ts.learn = l; else delete ts.learn;
+    commit(); api.close(); haptic(); render(); toast(t('xv.ended'));
+  }
 }
 
-/* ---- change log: what changed on which day, measured before vs after ---- */
-/* after = the change day to today, or to the day before the next change (one variable at a time);
+/* ---- change log: annotate the day you changed something, then read its impact (Mixpanel / GA annotations) ----
+   after = the change day to today, or to the day before the next change (one variable at a time);
    before = the same number of days right before it (at least 7), never earlier than the previous change */
+const CH_TYPES = ['sales', 'offer', 'mkt', 'price', 'product', 'ops', 'other'];
+const CH_COL = { sales: 'var(--blue)', offer: 'var(--purple)', mkt: 'var(--pink)', price: 'var(--green)', product: 'var(--teal)', ops: 'var(--orange)', other: 'var(--text3)' };
+const chTag = ch => ch.type ? `<span class="ctag" style="--c:${CH_COL[ch.type] || CH_COL.other}">${esc(t('ct.' + ch.type))}</span>` : '';
 function changeWindows(ch) {
   const td = today(), dates = DB.changes.map(x => x.date);
   const later = dates.filter(d => d > ch.date).sort()[0], earlier = dates.filter(d => d < ch.date).sort().pop();
@@ -3179,7 +3533,7 @@ const changeMetricOk = m => !m.unit && m.group !== 'hz';
 function changeRows(ch, B, A) {
   const st = DB.stages, rows = [], seen = new Set();
   const push = r => { if (!seen.has(r.key) && MX[r.key]) { seen.add(r.key); rows.push(r); } };
-  if (ch.metric && MX[ch.metric]) push({ key: ch.metric, tgt: true, ...(ch.metric.startsWith('conv:') ? rateOf(ch.metric) : {}) });
+  if (ch.metric && MX[ch.metric]) push({ key: ch.metric, tgt: true, ...(propOf(ch.metric) || {}) });
   for (let i = 1; i < st.length; i++) {
     const a = st[i - 1].id, b = st[i].id;
     if (B.S[a] > 0 || A.S[a] > 0) push({ key: 'conv:' + b, a, b });
@@ -3187,21 +3541,13 @@ function changeRows(ch, B, A) {
   }
   for (const k of ['cashPct', 'units', 'revenue', 'cac', 'avgDeal']) push({ key: k });
   return rows;
-  function rateOf(key) { const i = st.findIndex(s => 'conv:' + s.id === key); return i > 0 ? { a: st[i - 1].id, b: st[i].id } : {}; }
 }
-function changeCard(ch) {
-  const w = changeWindows(ch), m = MX[ch.metric];
-  const head = `<div class="srow"><b class="tt1">${esc(ch.name)}</b><span class="sp"></span><button class="link" data-open="change:${esc(ch.id)}">${esc(t('edit'))}</button></div>
-    <div class="small muted" style="margin-top:2px">${esc(fmtDayLong(ch.date))}${m ? ' · ' + esc(t('ch.target')) + ': ' + esc(m.name()) : ''}</div>
-    ${ch.note ? `<p class="small" style="margin:8px 0 0;white-space:pre-wrap">${esc(ch.note)}</p>` : ''}`;
-  const B = w.bDays ? ctxFor(w.bFrom, w.bTo, true) : null, A = w.aDays ? ctxFor(w.aFrom, w.aEnd, true) : null;
-  if (!B || !B.n) return `<div class="card test">${head}<p class="small muted" style="margin:10px 0 2px">${esc(t('ch.noBefore'))}</p></div>`;
-  if (!A || !A.n) return `<div class="card test">${head}<p class="small muted" style="margin:10px 0 2px">${esc(t('ch.noAfter'))}</p></div>`;
+const perDayVal = (mm, v) => fmtVal(v, mm.additive && mm.fmt !== 'money' ? 'num1' : mm.fmt) + (mm.additive ? ' ' + t('ch.perDay') : '');
+/* before vs after for every step (counts per day, so different lengths compare fairly) */
+function changeTable(ch, w, B, A) {
   const val = (mm, c, days) => { const v = mm.calc(c); return v != null && mm.additive ? v / days : v; };
-  const shown = (mm, v) => fmtVal(v, mm.additive && mm.fmt !== 'money' ? 'num1' : mm.fmt) + (mm.additive ? ' ' + t('ch.perDay') : '');
   const rel = (b, a) => b > 0 && a != null ? `<span class="chg-rel">${a >= b ? '+' : '−'}${fmtNum(Math.abs((a - b) / b * 100), 0)}%</span>` : '';
-  const rows = changeRows(ch, B, A);
-  const body = rows.map(r => {
+  const body = changeRows(ch, B, A).map(r => {
     const mm = MX[r.key], vb = val(mm, B, w.bDays), va = val(mm, A, w.aDays);
     let badge = '';
     if (r.a) {
@@ -3210,38 +3556,148 @@ function changeCard(ch) {
       else if (zScore(B.S[r.b], nb, A.S[r.b], na) >= 1.96) badge = (va > vb) === (mm.better !== 'down') ? `<span class="tbadge sig">${esc(t('ch.better'))}</span>` : `<span class="tbadge bad">${esc(t('ch.worse'))}</span>`;
       else badge = `<span class="tbadge">${esc(t('ch.tie'))}</span>`;
     }
-    const sub = (c) => r.a ? `<div class="tsub num">${fmtNum(c.S[r.b])} / ${fmtNum(c.S[r.a])}</div>` : '';
+    const sub = c => r.a ? `<div class="tsub num">${fmtNum(c.S[r.b])} / ${fmtNum(c.S[r.a])}</div>` : '';
     const cell = v => fmtVal(v, mm.additive && mm.fmt !== 'money' ? 'num1' : mm.fmt);   // per-day units go in the label so numbers stay on one line
     return `<tr class="${r.tgt ? 'tgt' : ''}"><td><div>${esc(mm.name())}${mm.additive ? `<span class="tsub"> ${esc(t('ch.perDay'))}</span>` : ''}</div>${badge}</td>
       <td><div class="num tv">${esc(cell(vb))}</div>${sub(B)}</td><td><div class="num tv">${esc(cell(va))}</div>${sub(A)}</td>
       <td>${deltaHTML(delta(va, vb, mm.fmt, mm.better))}${mm.fmt === 'pct' ? rel(vb, va) : ''}</td></tr>`;
   }).join('');
-  let hero = '';
-  if (m && changeMetricOk(m)) {
-    const vb = val(m, B, w.bDays), va = val(m, A, w.aDays);
-    hero = `<div class="chg-hero"><span class="nm">${esc(m.name())}</span><b class="num">${esc(shown(m, vb))} → ${esc(shown(m, va))}</b>${deltaHTML(delta(va, vb, m.fmt, m.better))}${m.fmt === 'pct' ? rel(vb, va) : ''}</div>`;
-  }
-  return `<div class="card test">${head}${hero}
-    <div class="small muted" style="margin:10px 0 4px">${esc(t('ch.span', { a: w.bDays, b: w.aDays }))}${w.later ? ' · ' + esc(t('ch.untilNext')) : ''}</div>
+  return `<div class="small muted" style="margin:0 0 4px">${esc(t('ch.span', { a: w.bDays, b: w.aDays }))}${w.later ? ' · ' + esc(t('ch.untilNext')) : ''}</div>
     <div class="tscroll"><table class="ttable ctable"><thead><tr><th></th><th>${esc(t('ch.before'))}</th><th>${esc(t('ch.after'))}</th><th>${esc(t('ch.change'))}</th></tr></thead>
-    <tbody>${body}</tbody></table></div></div>`;
+    <tbody>${body}</tbody></table></div>`;
+}
+const dayVals = (m, from, to) => { const o = []; for (let d = from; d <= to; d = addDays(d, 1)) o.push(m.calc(ctxFor(d, d, true)) || 0); return o; };
+/* what a change did to its target metric, and how sure we can be */
+function changeImpact(ch) {
+  const w = changeWindows(ch), m = MX[ch.metric] && changeMetricOk(MX[ch.metric]) ? MX[ch.metric] : null;
+  const B = w.bDays ? ctxFor(w.bFrom, w.bTo, true) : null, A = w.aDays ? ctxFor(w.aFrom, w.aEnd, true) : null;
+  const I = { w, m, B, A, k: 'none' };
+  if (!B || !B.n) { I.k = 'nobefore'; return I; }
+  if (!A || !A.n) { I.k = 'noafter'; return I; }
+  if (!m) return I;
+  const down = m.better === 'down', pr = propOf(m.key);
+  if (pr) {
+    I.pr = pr; I.vb = m.calc(B); I.va = m.calc(A);
+    I.cmp = compareRates(B.S[pr.b] || 0, B.S[pr.a] || 0, A.S[pr.b] || 0, A.S[pr.a] || 0, down);
+    I.enough = Math.min(B.S[pr.a] || 0, A.S[pr.a] || 0) >= 30;
+  } else if (m.additive) {
+    const bd = dayVals(m, w.bFrom, w.bTo), ad = dayVals(m, w.aFrom, w.aEnd);
+    I.vb = bd.reduce((s, v) => s + v, 0) / bd.length; I.va = ad.reduce((s, v) => s + v, 0) / ad.length;
+    I.cmp = compareMeans(bd, ad, down); I.enough = w.bDays >= 7;
+  } else { I.vb = m.calc(B); I.va = m.calc(A); I.k = 'info'; return I; }
+  const c = I.cmp;
+  if (w.aDays < 7 || !I.enough || !c) I.k = 'wait';
+  else if (c.win >= .95) I.k = 'better';
+  else if (c.win <= .05) I.k = 'worse';
+  else I.k = w.aDays >= 14 ? 'flat' : 'wait';
+  return I;
+}
+const impVal = (I, v) => I.m.fmt === 'pct' || !I.m.additive ? fmtVal(v, I.m.fmt) : perDayVal(I.m, v);
+const impLift = I => I.vb ? sgnPct((I.va - I.vb) / I.vb) : '';
+function changeVerdict(I) {
+  if (I.k === 'nobefore') return t('ch.noBefore');
+  if (I.k === 'noafter') return t('ch.noAfter');
+  if (I.k === 'none') return t('ch.v.none');
+  const p = { m: I.m.name(), b: impVal(I, I.vb), a: impVal(I, I.va), l: impLift(I), p: I.cmp ? pctTxt(I.k === 'worse' ? 1 - I.cmp.win : I.cmp.win) : '', d: I.w.aDays };
+  if (I.k === 'wait') p.need = I.pr ? t('ch.v.needN', { s: baseName(I.pr) }) : '';
+  return t('ch.v.' + I.k, p);
+}
+const CH_ICON = { better: 'up', worse: 'down', flat: 'minus', wait: 'info', info: 'info', none: 'info', nobefore: 'info', noafter: 'info' };
+function changeItem(ch) {
+  const I = changeImpact(ch);
+  const imp = I.m && I.vb != null && I.va != null ? `<div class="tl-imp"><span>${esc(I.m.name())}</span> <b class="num">${esc(impVal(I, I.vb))} → ${esc(impVal(I, I.va))}</b>${I.vb ? ` <span class="num ${I.k === 'better' ? 'up' : I.k === 'worse' ? 'down' : 'muted'}">${esc(impLift(I))}</span>` : ''}</div>` : '';
+  const chip = ['better', 'worse', 'flat', 'wait'].includes(I.k) ? `<span class="tbadge ${I.k === 'better' ? 'sig' : I.k === 'worse' ? 'bad' : I.k === 'wait' ? 'small' : ''}">${esc(t('ch.k.' + I.k))}</span>` : '';
+  const res = ch.res ? `<span class="tbadge">${esc(t('ch.res.' + ch.res))}</span>` : '';
+  return `<div class="tl-it tap" role="button" tabindex="0" data-open="change:${esc(ch.id)}"><i class="tl-dot ${I.k}"></i>
+    <div class="tl-b"><div class="tl-top"><span>${esc(fmtDayLong(ch.date))}</span>${chTag(ch)}</div>
+      <div class="tl-n">${esc(ch.name)}</div>${imp}${chip || res ? `<div class="tl-chips">${chip}${res}</div>` : ''}</div>${chevSVG}</div>`;
+}
+/* which metric the change log chart shows: picked by the user, else the latest change's target, else the constraint */
+function changeChartKeys() {
+  const ks = [];
+  for (const ch of DB.changes.slice().sort((a, b) => a.date < b.date ? 1 : -1)) if (MX[ch.metric] && changeMetricOk(MX[ch.metric]) && !ks.includes(ch.metric)) ks.push(ch.metric);
+  const lk = findLeak(); if (lk && MX[lk.key] && !ks.includes(lk.key)) ks.push(lk.key);
+  for (const k of ['revenue', 'newCust']) if (!ks.includes(k)) ks.push(k);
+  return ks.slice(0, 6);
+}
+const changeChartKey = () => { const ks = changeChartKeys(); return ks.includes(UI.chm) ? UI.chm : ks[0]; };
+/* chart markers for the changes that fall in each bucket */
+const marksFor = bs => (DB.changes || []).map(ch => ({ i: bs.findIndex(b => b.from <= ch.date && ch.date <= b.to), n: ch.name })).filter(x => x.i >= 0);
+function mountChangeChart() {
+  const key = changeChartKey(), m = MX[key];
+  if (!m) return;
+  const td = today(), first = DB.changes.map(c => c.date).sort()[0] || td;
+  let from = addDays(first, -28);
+  if (from < addDays(td, -182)) from = addDays(td, -182);
+  if (from > addDays(td, -55)) from = addDays(td, -55);
+  const bs = bucketsFor({ type: 'quarter', from, to: td });
+  chart('changes').set({ values: bs.map(b => m.calc(ctxFor(b.from, b.to, true))), labels: bs.map(b => b.label), axis: bs.map(b => b.axis),
+    fmt: m.fmt, kind: m.additive ? 'bar' : 'line', color: colorOf(key), emptyText: t('mv.na'), marks: marksFor(bs) });
 }
 function viewChanges() {
   if (DB.all) return allCard('spark', 'ind.allChanges');
   const list = (DB.changes || []).slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.u || 0) - (a.u || 0));
   if (!list.length) return `<div class="card hero-empty rise"><div class="big">${icon('spark', 2)}</div><h3>${esc(t('ch.empty.h'))}</h3><p>${esc(t('ch.empty.p'))}</p>
     <div class="btns"><button class="btn" data-act="newchange">${icon('plus', 2.4)}${esc(t('ch.new'))}</button></div></div>`;
+  const key = changeChartKey();
+  let tl = '', month = '';
+  for (const ch of list) {
+    const mk = ch.date.slice(0, 7);
+    if (mk !== month) { if (month) tl += '</div>'; month = mk; tl += `<div class="gh">${esc(fmtMonth(ch.date, true))}</div><div class="card tl">`; }
+    tl += changeItem(ch);
+  }
+  if (month) tl += '</div>';
   return `${hzOn() ? `<div class="card rise" style="margin-bottom:12px">${coachHTML(t('hz.changes'))}</div>` : ''}
     <div style="margin-bottom:14px"><button class="btn sec block" data-act="newchange">${icon('plus', 2.4)}${esc(t('ch.new'))}</button></div>
-    <div class="grid">${list.map((ch, i) => `<div class="rise" style="--i:${i}">${changeCard(ch)}</div>`).join('')}</div>
+    <div class="card rise" style="--i:0"><div class="srow"><b class="tt1">${esc(t('ch.chart'))}</b></div>
+      <div class="chips" style="margin-top:10px">${changeChartKeys().map(k => `<button class="chip${k === key ? ' on' : ''}" data-chm="${esc(k)}">${esc(MX[k].name())}</button>`).join('')}</div>
+      <div data-mount="chart:changes"></div><div class="small muted" style="margin-top:6px"><span class="mkkey"></span>${esc(t('ch.chartF'))}</div></div>
+    <div class="rise" style="--i:1">${tl}</div>
     <p class="gf" style="margin-top:16px">${esc(t('ch.foot'))}</p>`;
+}
+/* one change: verdict, the target metric day by day around it, every step before vs after, keep or roll back */
+function openChangeView(id) {
+  const ch = (DB.changes || []).find(x => x.id === id);
+  if (!ch) return;
+  const I = changeImpact(ch), w = I.w, m = I.m, both = I.B && I.A && I.B.n && I.A.n;
+  const days = [];
+  if (m && both) for (let d = w.bFrom; d <= w.aEnd && days.length < 400; d = addDays(d, 1)) days.push(d);
+  const body = `<div class="small muted tl-top">${esc(fmtDayLong(ch.date))}${chTag(ch)}</div>
+    ${ch.note ? `<div class="xhyp"><span>${esc(t('ch.note'))}</span>${esc(ch.note)}</div>` : ''}
+    <div class="xbanner ${I.k}">${icon(CH_ICON[I.k], 2.6)}<div>${esc(changeVerdict(I))}</div></div>
+    ${days.length > 1 ? `<div class="gh">${esc(m.name())} · ${esc(t('ch.daily'))}</div><div class="card" style="padding-top:62px"><div data-chart></div>
+      <div class="small muted" style="margin-top:6px">${esc(t('ch.dailyF'))}</div></div>` : ''}
+    ${both ? `<div class="gh">${esc(t('ch.allSteps'))}</div><div class="card">${changeTable(ch, w, I.B, I.A)}</div>` : ''}
+    <div class="gh">${esc(t('ch.resQ'))}</div><div class="xres">${['keep', 'revert'].map(r => `<button class="btn sec${ch.res === r ? ' on' : ''}" data-res="${r}">${esc(t('ch.res.' + r))}</button>`).join('')}</div>
+    <div style="margin-top:12px"><button class="btn sec block" data-cedit>${esc(t('ch.edit'))}</button></div>
+    <p class="gf" style="margin-top:16px">${esc(t('ch.foot'))}</p>`;
+  const sh = openSheet({ title: ch.name, body, right: { label: t('done'), fn: api => api.close() } });
+  if (days.length > 1) {
+    const ci = days.indexOf(ch.date), cv = new Chart();
+    $('[data-chart]', sh.body).appendChild(cv.el);
+    cv.set({ values: days.map(d => m.calc(ctxFor(d, d, true))), labels: days.map(d => fmtDay(d)), axis: days.map(d => fmtDay(d, { day: 'numeric' })),
+      fmt: m.fmt, kind: m.additive ? 'bar' : 'line', color: colorOf(m.key), emptyText: t('mv.na'),
+      marks: marksFor(days.map(d => ({ from: d, to: d }))),
+      bands: I.vb != null ? [{ i0: 0, i1: ci - 1, v: I.vb, n: t('ch.before') }, { i0: ci, i1: days.length - 1, v: I.va, n: t('ch.after') }] : [] });
+  }
+  sh.body.addEventListener('click', e => {
+    if (e.target.closest('[data-cedit]')) { sh.close(); openChange(ch.id); return; }
+    const rb = e.target.closest('[data-res]');
+    if (rb) {
+      if (needInd()) return;
+      ch.res = ch.res === rb.dataset.res ? '' : rb.dataset.res;
+      if (!ch.res) delete ch.res;
+      $$('[data-res]', sh.body).forEach(b => b.classList.toggle('on', b.dataset.res === ch.res));
+      commit(); haptic(); render();
+    }
+  });
 }
 function openChange(id) {
   if (needInd()) return;
   if (!DB.changes) DB.changes = [];
   const c0 = DB.changes.find(x => x.id === id);
   const leak = !c0 && findLeak();   // a new change aims at the current constraint unless told otherwise
-  const d = c0 ? { ...c0 } : { id: uid(), date: today(), name: '', note: '', metric: leak ? leak.key : '' };
+  const d = c0 ? { ...c0 } : { id: uid(), date: today(), name: '', note: '', metric: leak ? leak.key : '', type: '' };
   const groups = ['funnel', 'acq', 'money', 'ret', 'custom', 'inputs'];
   const opts = `<option value="">${esc(t('ch.none'))}</option>` + groups.map(g => {
     const ms = METRICS.filter(m => m.group === g && changeMetricOk(m));
@@ -3250,20 +3706,29 @@ function openChange(id) {
   const sh = openSheet({
     title: c0 ? t('ch.edit') : t('ch.new'), small: true, left: { label: t('cancel') }, right: { label: t('save'), fn: api => save(api) },
     body: `<div class="list">
-        <label class="row"><span class="lbl">${esc(t('ch.date'))}</span><input class="inl" type="date" data-cd value="${esc(d.date)}"></label>
         <div class="row"><input class="inl" style="text-align:left" data-cn maxlength="80" placeholder="${esc(t('ch.namePh'))}" value="${esc(d.name)}" aria-label="${esc(t('ch.name'))}"></div>
+        <label class="row"><span class="lbl">${esc(t('ch.date'))}</span><input class="inl" type="date" data-cd value="${esc(d.date)}"></label>
         <div class="row"><span class="lbl">${esc(t('ch.metric'))}</span><select class="inl" data-cm>${opts}</select></div>
       </div>
-      <div class="gh">${esc(t('ch.note'))}</div><div class="list"><div class="row"><textarea class="inl" data-cx rows="3" maxlength="300" style="text-align:left;resize:vertical;min-height:64px" placeholder="${esc(t('ch.notePh'))}">${esc(d.note)}</textarea></div></div>
+      <div class="gh">${esc(t('ch.type'))}</div><div class="chips ctypes">${CH_TYPES.map(k => `<button class="chip${d.type === k ? ' on' : ''}" data-ct="${k}">${esc(t('ct.' + k))}</button>`).join('')}</div>
+      <div class="gh">${esc(t('ch.note'))}</div><div class="list"><div class="row"><textarea class="inl" data-cx rows="3" maxlength="300" style="width:100%;text-align:left;resize:vertical;min-height:64px" placeholder="${esc(t('ch.notePh'))}">${esc(d.note)}</textarea></div></div>
+      <div class="gf">${esc(t('ch.editF'))}</div>
       ${c0 ? `<div style="margin-top:22px"><button class="btn sec block danger" data-del>${icon('trash', 2.2)}${esc(t('ch.delete'))}</button></div>` : ''}`
   });
   const sb = sh.body;
+  if (!c0 && innerWidth >= 720) setTimeout(() => $('[data-cn]', sb).focus(), 60);
+  $('.ctypes', sb).addEventListener('click', e => {
+    const b = e.target.closest('[data-ct]'); if (!b) return;
+    d.type = d.type === b.dataset.ct ? '' : b.dataset.ct;
+    $$('[data-ct]', sb).forEach(x => x.classList.toggle('on', x.dataset.ct === d.type)); haptic();
+  });
   function save(api) {
     d.name = $('[data-cn]', sb).value.trim();
     if (!d.name) { $('[data-cn]', sb).focus(); return; }
     d.date = /^\d{4}-\d{2}-\d{2}$/.test($('[data-cd]', sb).value) ? $('[data-cd]', sb).value : today();
     d.metric = $('[data-cm]', sb).value; d.note = $('[data-cx]', sb).value.trim();
-    if (c0) Object.assign(c0, d); else DB.changes.push(d);
+    if (!d.type) delete d.type;
+    if (c0) { Object.assign(c0, d); if (!d.type) delete c0.type; } else DB.changes.push(d);
     commit(); api.close(); haptic(); render(); toast(t('e.saved'));
   }
   $('[data-del]', sb)?.addEventListener('click', async () => {
@@ -3400,6 +3865,12 @@ function mountAll(root) {
     const k = m.dataset.mount;
     if (k === 'period') { m.replaceWith(periodBar().el); }
     else if (k === 'chart:trend') { m.appendChild(chart('trend').el); }
+    else if (k === 'chart:changes') { m.appendChild(chart('changes').el); mountChangeChart(); }
+    else if (k === 'seg:tf') {
+      const n = DB.tests.filter(x => !testDone(x)).length;
+      m.appendChild(Segmented([{ value: 'run', label: t('xv.tabRun', { n }) }, { value: 'done', label: t('xv.tabDone', { n: DB.tests.length - n }) }], testTab(),
+        v => { UI.tf = v; render(); }, { full: true }).el);
+    }
     else if (k === 'seg:lang' || k === 'seg:lang-side') {
       const s = Segmented([{ value: 'en', label: 'English' }, { value: 'zh', label: '中文' }], LANG, setLang, { full: k === 'seg:lang-side' });
       m.appendChild(s.el);
@@ -3428,7 +3899,7 @@ function render(enter = false, dir = 0) {
   page.innerHTML = VIEWS[UI.view]();
   mountAll(page);
   if (page.contains(PB && PB.el)) updatePeriodBar(dir);
-  if (page.querySelector('.chart')) mountTrend();
+  if (page.contains(chart('trend').el)) mountTrend();
   hydrate(page);
   if (enter) $$('.coach', page).forEach(co => speak(co, $('.bt-ghost', co).textContent, null, true));
 }
@@ -3661,7 +4132,7 @@ function openMetric(key) {
   const hist = historyRanges(UI.period, UI.offset, 12);
   const ch = new Chart();
   $('[data-chart]', sh.body).appendChild(ch.el);
-  ch.set({ values: hist.map(h => m.calc(ctxFor(h.from, h.to))), labels: hist.map(h => h.label), axis: hist.map(h => h.axis), fmt: m.fmt, kind: m.additive ? 'bar' : 'line', color: colorOf(key), emptyText: t('mv.na') });
+  ch.set({ values: hist.map(h => m.calc(ctxFor(h.from, h.to))), labels: hist.map(h => h.label), axis: hist.map(h => h.axis), fmt: m.fmt, kind: m.additive ? 'bar' : 'line', color: colorOf(key), emptyText: t('mv.na'), marks: marksFor(hist) });
   // the big number continues from whatever the tapped card was showing instead of restarting at 0
   const src = KV.get('n:kpi:' + key) || KV.get('n:mx:' + key);
   if (src) { const s = KV.get('n:sheet:' + key) || new Spring(); s.jump(src.x); s.onUpdate = null; KV.set('n:sheet:' + key, s); }
@@ -3764,18 +4235,30 @@ function openCustom(id) {
 function openTest(id) {
   if (needInd()) return;
   const t0 = DB.tests.find(x => x.id === id);
-  const draft = t0 ? { ...t0, variants: t0.variants.map(v => ({ ...v })) } : { id: uid(), name: '', variants: [{ id: uid(), name: 'A' }, { id: uid(), name: 'B' }] };
+  const draft = t0 ? { ...t0, variants: t0.variants.map(v => ({ ...v })) } : { id: uid(), name: '', variants: [{ id: uid(), name: '' }, { id: uid(), name: '' }] };
+  const keys = propKeys(), lk = findLeak();
+  if (!propOf(draft.metric)) draft.metric = t0 ? testResult(t0).key : lk && propOf(lk.key) ? lk.key : keys[0];
+  const start = t0 ? testSpan(t0).from : today();
   const sh = openSheet({
     title: t0 ? t('tv.edit') : t('tv.new'), small: true, left: { label: t('cancel') }, right: { label: t('save'), fn: api => save(api) },
     body: `<div class="list"><div class="row"><span class="lbl">${esc(t('tv.name'))}</span><input class="inl" data-tn maxlength="40" placeholder="${esc(t('tv.namePh'))}" value="${esc(draft.name)}"></div></div>
+      <div class="gh">${esc(t('xv.hyp'))}</div><div class="list"><div class="row"><textarea class="inl" data-th rows="3" maxlength="300" style="width:100%;text-align:left;resize:vertical;min-height:64px" placeholder="${esc(t('xv.hypPh'))}">${esc(draft.hyp || '')}</textarea></div></div>
+      <div class="gf">${esc(t('xv.hypF'))}</div>
+      <div class="gh">${esc(t('xv.measure'))}</div><div class="list">
+        <div class="row"><span class="lbl">${esc(t('xv.primary'))}</span><select class="inl" data-tm>${keys.map(k => `<option value="${esc(k)}" ${k === draft.metric ? 'selected' : ''}>${esc(MX[k].name())}</option>`).join('')}</select></div>
+        <label class="row"><span class="lbl">${esc(t('xv.start'))}</span><input class="inl" type="date" data-ts value="${esc(start)}"></label>
+        <div class="row"><span class="lbl">${esc(t('xv.mde'))}</span><input class="inl num" data-tmde inputmode="numeric" maxlength="3" value="${esc(draft.mde || 30)}"><span class="unit">%</span></div>
+      </div><div class="gf">${esc(t('xv.mdeHelp'))}</div>
       <div class="gh">${esc(t('tv.variants'))}</div><div class="list" data-vl></div><div class="gf">${esc(t('tv.variantsF'))}</div>
       ${t0 ? `<div style="margin-top:22px"><button class="btn sec block danger" data-del>${icon('trash', 2.2)}${esc(t('tv.delete'))}</button></div>` : ''}`
   });
   const sb = sh.body, vl = $('[data-vl]', sb);
+  if (!t0 && innerWidth >= 720) setTimeout(() => $('[data-tn]', sb).focus(), 60);
   const draw = () => {
     const off = draft.variants.length <= 2;
-    vl.innerHTML = draft.variants.map((v, i) => `<div class="row"><span class="small muted num" style="width:16px">${String.fromCharCode(65 + i)}</span>
-        <input class="inl" style="text-align:left" data-vn="${i}" maxlength="40" value="${esc(v.name)}" placeholder="${esc(t('tv.variantPh'))}">
+    vl.innerHTML = draft.variants.map((v, i) => `<div class="row"><i class="xdot" style="background:${vcol(i)};margin-right:2px"></i><span class="small muted num" style="width:16px">${String.fromCharCode(65 + i)}</span>
+        <input class="inl" style="text-align:left" data-vn="${i}" maxlength="40" value="${esc(v.name)}" placeholder="${esc(t(i ? 'tv.variantPh' : 'tv.ctlPh'))}">
+        ${i ? '' : `<span class="tbadge" style="margin:0 4px 0 0">${esc(t('xv.ctl'))}</span>`}
         <button class="step" style="width:30px;height:30px;color:var(--red)${off ? ';opacity:.3' : ''}" data-vdel="${i}" ${off ? 'disabled' : ''} aria-label="${esc(t('delete'))}">${icon('minus', 2.6)}</button></div>`).join('')
       + `<button class="row" data-vadd><div class="bd"><div class="t1" style="color:var(--blue)">${esc(t('tv.addVariant'))}</div></div></button>`;
   };
@@ -3790,8 +4273,14 @@ function openTest(id) {
     draft.name = $('[data-tn]', sb).value.trim();
     if (!draft.name) { $('[data-tn]', sb).focus(); return; }
     draft.variants.forEach((v, i) => { v.name = v.name.trim() || String.fromCharCode(65 + i); });
-    if (t0) Object.assign(t0, draft); else DB.tests.push(draft);
+    const hyp = $('[data-th]', sb).value.trim(), sd = $('[data-ts]', sb).value;
+    draft.metric = $('[data-tm]', sb).value;
+    draft.start = /^\d{4}-\d{2}-\d{2}$/.test(sd) ? sd : start;
+    draft.mde = clamp(Math.round(parseNum($('[data-tmde]', sb).value)) || 30, 1, 500);
+    if (hyp) draft.hyp = hyp; else delete draft.hyp;
+    if (t0) { Object.assign(t0, draft); if (!hyp) delete t0.hyp; } else DB.tests.push(draft);
     commit(); api.close(); render(); toast(t('e.saved'));
+    if (!t0) { UI.tf = 'run'; render(); }
   }
   $('[data-del]', sb)?.addEventListener('click', async () => {
     if (!(await confirmSheet(t('tv.delQ'), t('tv.delete')))) return;
@@ -4287,10 +4776,12 @@ document.addEventListener('click', async e => {
     else if (kind === 'entry') openEntry(id);
     else if (kind === 'goal') openGoal(id);
     else if (kind === 'custom') openCustom(id);
-    else if (kind === 'test') openTest(id);
-    else if (kind === 'change') openChange(id);
+    else if (kind === 'test') openTestView(id);
+    else if (kind === 'change') openChangeView(id);
     return;
   }
+  const chm = el.closest('[data-chm]');
+  if (chm) { UI.chm = chm.dataset.chm; $$('[data-chm]').forEach(b => b.classList.toggle('on', b === chm)); mountChangeChart(); return; }
   const tr = el.closest('[data-trend]');
   if (tr) { UI.trend = tr.dataset.trend; saveUI(); $$('[data-trend]').forEach(b => b.classList.toggle('on', b === tr)); mountTrend(); return; }
   const step = el.closest('[data-step]');
