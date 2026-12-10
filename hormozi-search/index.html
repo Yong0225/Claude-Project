@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hormozi 搜索</title>
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hormozi 搜索">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root {
+    --bg: #f6f5f1;
+    --card: #ffffff;
+    --ink: #141414;
+    --muted: #6b6a66;
+    --line: #e4e2dc;
+    --accent: #e8462b;
+    --accent-soft: #fdebe7;
+    --chip: #f0efea;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  header {
+    position: sticky; top: 0; z-index: 5;
+    background: #111; color: #fff;
+    padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 15px; letter-spacing: .04em; margin: 0 0 10px; font-weight: 700; opacity: .85; }
+  h1 b { color: var(--accent); }
+  form { display: flex; gap: 8px; }
+  input[type=search] {
+    flex: 1; min-width: 0;
+    font: inherit; font-size: 17px;
+    padding: 12px 14px; border-radius: 12px; border: 0;
+    background: #fff; color: var(--ink); outline: none;
+  }
+  input[type=search]:focus { box-shadow: 0 0 0 3px rgba(232,70,43,.45); }
+  button.go {
+    font: inherit; font-weight: 700; border: 0; border-radius: 12px;
+    padding: 0 18px; background: var(--accent); color: #fff; cursor: pointer;
+  }
+  button.go:active { transform: scale(.97); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; font-size: 13px; }
+  .seg { display: inline-flex; background: #262626; border-radius: 10px; padding: 3px; }
+  .seg button {
+    font: inherit; font-size: 13px; border: 0; background: transparent; color: #bbb;
+    padding: 5px 10px; border-radius: 8px; cursor: pointer; white-space: nowrap;
+  }
+  .seg button[aria-pressed=true] { background: #fff; color: #111; font-weight: 600; }
+
+  main { padding: 16px; }
+  .status { color: var(--muted); font-size: 14px; margin: 4px 2px 14px; min-height: 21px; }
+  .recent { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .recent button {
+    font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--card);
+    padding: 6px 12px; border-radius: 999px; cursor: pointer; color: var(--ink);
+  }
+  .hint { color: var(--muted); font-size: 14px; line-height: 1.7; }
+  .hint code { background: var(--chip); padding: 1px 6px; border-radius: 6px; }
+
+  .video {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 12px; margin-bottom: 12px;
+  }
+  .vhead { display: flex; gap: 12px; align-items: flex-start; }
+  .thumb {
+    flex: none; width: 132px; aspect-ratio: 16/9; border-radius: 10px; overflow: hidden;
+    background: #ddd; display: block;
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .vmeta { min-width: 0; }
+  .vtitle { font-weight: 700; font-size: 15px; line-height: 1.35; color: var(--ink); text-decoration: none; }
+  .vtitle:hover { text-decoration: underline; }
+  .vsub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .02em;
+    padding: 1px 7px; border-radius: 6px; background: var(--chip); color: var(--muted); margin-right: 6px;
+  }
+  .badge.guest { background: #e7f0fd; color: #2459a8; }
+  .badge.podcast { background: #eef7ea; color: #2f7a2a; }
+  .badge.live { background: var(--accent-soft); color: var(--accent); }
+
+  .moments { list-style: none; margin: 10px 0 0; padding: 0; }
+  .moments li { border-top: 1px solid var(--line); }
+  .moment {
+    display: flex; gap: 10px; padding: 9px 2px; text-decoration: none; color: var(--ink);
+  }
+  .moment:hover .snip { color: var(--ink); }
+  .ts {
+    flex: none; font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13px;
+    background: var(--accent); color: #fff; border-radius: 7px; padding: 2px 8px; height: fit-content;
+  }
+  .snip { color: #3d3c39; font-size: 14px; line-height: 1.45; }
+  .more {
+    font: inherit; font-size: 13px; color: var(--accent); background: none; border: 0;
+    padding: 8px 2px 0; cursor: pointer; font-weight: 600;
+  }
+  .player { margin-top: 10px; width: 100%; }
+  .err { color: #b3261e; }
+
+  @media (max-width: 520px) {
+    .thumb { width: 104px; }
+    .controls { gap: 8px; }
+    .seg button { padding: 5px 8px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>ALEX HORMOZI <b>按意思搜索</b></h1>
+    <form id="f" autocomplete="off">
+      <input id="q" type="search" placeholder="想看什么？例如 recruiting、定价、cold outreach" enterkeyhint="search">
+      <button class="go" type="submit">搜索</button>
+    </form>
+    <div class="controls">
+      <div class="seg" id="sort">
+        <button data-v="rel" aria-pressed="true">最相关</button>
+        <button data-v="new" aria-pressed="false">最新</button>
+        <button data-v="old" aria-pressed="false">最旧</button>
+      </div>
+      <div class="seg" id="kind">
+        <button data-v="all" aria-pressed="true">全部</button>
+        <button data-v="own" aria-pressed="false">他的频道</button>
+        <button data-v="guest" aria-pressed="false">当嘉宾</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="status" id="status"></div>
+  <div class="recent" id="recent"></div>
+  <div id="results"></div>
+</main>
+
+<script>
+const API = "https://rlaeklherxdfrlbduqde.supabase.co/functions/v1/hormozi-search";
+const KIND_LABEL = { youtube: "YouTube", live: "直播", podcast: "播客", guest: "当嘉宾" };
+const RELEVANCE_WINDOW = 0.05;    // keep moments within this score of the best match
+const MAX_VIDEOS = 60;
+const MAX_MOMENTS = 10;           // per video
+
+const $ = (id) => document.getElementById(id);
+const state = { sort: "rel", kind: "all", raw: null, q: "" };
+
+function fmtTime(s) {
+  s = Math.max(0, Math.floor(s));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  const mm = h ? String(m).padStart(2, "0") : m;
+  return (h ? h + ":" : "") + mm + ":" + String(sec).padStart(2, "0");
+}
+function fmtDate(d) {
+  if (!d) return "";
+  const [y, m, day] = d.split("-");
+  return `${y}年${+m}月${+day}日`;
+}
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function jumpUrl(r, start) {
+  const t = Math.max(0, start - 2);
+  return `https://www.youtube.com/watch?v=${encodeURIComponent(r.video_id)}&t=${t}s`;
+}
+
+function setPressed(groupId, value) {
+  for (const b of $(groupId).querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.v === value);
+}
+$("sort").addEventListener("click", (e) => {
+  const v = e.target.dataset?.v; if (!v) return;
+  state.sort = v; setPressed("sort", v); render();
+});
+$("kind").addEventListener("click", (e) => {
+  const v = e.target.dataset?.v; if (!v) return;
+  state.kind = v; setPressed("kind", v); render();
+});
+
+function recent() {
+  try { return JSON.parse(localStorage.getItem("hz.recent") || "[]"); } catch { return []; }
+}
+function remember(q) {
+  const list = [q, ...recent().filter((x) => x.toLowerCase() !== q.toLowerCase())].slice(0, 10);
+  localStorage.setItem("hz.recent", JSON.stringify(list));
+}
+function showRecent() {
+  const list = recent();
+  $("recent").innerHTML = list.map((q) => `<button type="button">${esc(q)}</button>`).join("");
+  $("recent").onclick = (e) => {
+    if (e.target.tagName === "BUTTON") { $("q").value = e.target.textContent; search(); }
+  };
+}
+
+async function search() {
+  const q = $("q").value.trim();
+  if (!q) return;
+  state.q = q;
+  $("q").blur();
+  $("status").textContent = "搜索中…";
+  $("results").innerHTML = "";
+  $("recent").innerHTML = "";
+  const cacheKey = "hz.q." + q.toLowerCase();
+  try {
+    let data = JSON.parse(sessionStorage.getItem(cacheKey) || "null");
+    if (!data) {
+      const res = await fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ q, n: 300 }),
+      });
+      data = await res.json();
+      if (!res.ok || data.error) throw new Error(data.error || res.statusText);
+      try { sessionStorage.setItem(cacheKey, JSON.stringify(data)); } catch {}
+    }
+    state.raw = data.results || [];
+    remember(q);
+    history.replaceState(null, "", "#q=" + encodeURIComponent(q));
+    render();
+  } catch (err) {
+    const msg = /GEMINI_API_KEY/.test(err.message)
+      ? "搜索还没开通：要先在 Supabase 的 Edge Functions → Secrets 加上 GEMINI_API_KEY。"
+      : "搜索失败：" + err.message;
+    $("status").innerHTML = `<span class="err">${esc(msg)}</span>`;
+  }
+}
+$("f").addEventListener("submit", (e) => { e.preventDefault(); search(); });
+
+function render() {
+  if (!state.raw) return;
+  const rows = state.raw;
+  if (!rows.length) { $("status").textContent = "没有找到。"; return; }
+  const best = rows[0].score;
+  const keep = rows.filter((r) => r.score >= best - RELEVANCE_WINDOW).filter((r) =>
+    state.kind === "all" ? true : state.kind === "guest" ? r.kind === "guest" : r.kind !== "guest");
+
+  // group moments by video
+  const byVideo = new Map();
+  for (const r of keep) {
+    if (!byVideo.has(r.video_id)) byVideo.set(r.video_id, { ...r, moments: [], best: r.score });
+    const v = byVideo.get(r.video_id);
+    // skip moments that start within 40s of one we already have for this video
+    if (v.moments.length >= MAX_MOMENTS || v.moments.some((m) => Math.abs(m.start_s - r.start_s) < 40)) continue;
+    v.moments.push(r);
+  }
+  let videos = [...byVideo.values()];
+  if (state.sort === "new") videos.sort((a, b) => (b.published || "").localeCompare(a.published || ""));
+  else if (state.sort === "old") videos.sort((a, b) => (a.published || "9").localeCompare(b.published || "9"));
+  else videos.sort((a, b) => b.best - a.best);
+  videos = videos.slice(0, MAX_VIDEOS);
+  for (const v of videos) {
+    if (state.sort === "rel") v.moments.sort((a, b) => b.score - a.score);
+    else v.moments.sort((a, b) => a.start_s - b.start_s);
+  }
+
+  const n = videos.reduce((s, v) => s + v.moments.length, 0);
+  $("status").textContent = `「${state.q}」：${videos.length} 个视频，${n} 个片段`;
+  $("results").innerHTML = videos.map(videoHtml).join("");
+}
+
+function videoHtml(v) {
+  const isAudio = !!v.audio_url;
+  const url = isAudio ? "#" : `https://www.youtube.com/watch?v=${encodeURIComponent(v.video_id)}`;
+  const thumb = isAudio ? "" :
+    `<a class="thumb" href="${url}" target="_blank" rel="noopener"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${encodeURIComponent(v.video_id)}/mqdefault.jpg"></a>`;
+  const shown = 3;
+  const items = v.moments.map((m, i) => {
+    const href = isAudio ? "#" : jumpUrl(v, m.start_s);
+    const attrs = isAudio ? `data-audio="${esc(v.audio_url)}" data-t="${Math.max(0, m.start_s - 2)}"` : `target="_blank" rel="noopener"`;
+    return `<li${i >= shown ? ' hidden' : ''}><a class="moment" href="${href}" ${attrs}>
+      <span class="ts">${fmtTime(m.start_s)}</span><span class="snip">${esc(snippet(m.body))}</span></a></li>`;
+  }).join("");
+  const more = v.moments.length > shown
+    ? `<button class="more" type="button">再显示 ${v.moments.length - shown} 个片段</button>` : "";
+  return `<article class="video">
+    <div class="vhead">${thumb}
+      <div class="vmeta">
+        <a class="vtitle" href="${url}" ${isAudio ? "" : 'target="_blank" rel="noopener"'}>${esc(v.title)}</a>
+        <div class="vsub"><span class="badge ${esc(v.kind)}">${KIND_LABEL[v.kind] || v.kind}</span>${esc(v.channel || "")}${v.published ? " · " + fmtDate(v.published) : ""}</div>
+      </div>
+    </div>
+    <ul class="moments">${items}</ul>${more}
+  </article>`;
+}
+function snippet(body) {
+  const s = String(body || "").replace(/\s+/g, " ").replace(/>>\s*/g, "").trim();
+  return s.length > 210 ? s.slice(0, 210) + "…" : s;
+}
+
+$("results").addEventListener("click", (e) => {
+  const more = e.target.closest(".more");
+  if (more) {
+    more.previousElementSibling.querySelectorAll("li[hidden]").forEach((li) => (li.hidden = false));
+    more.remove();
+    return;
+  }
+  const a = e.target.closest("a[data-audio]");
+  if (a) {
+    e.preventDefault();
+    const card = a.closest(".video");
+    let player = card.querySelector("audio");
+    if (!player) {
+      player = document.createElement("audio");
+      player.className = "player"; player.controls = true; player.src = a.dataset.audio;
+      card.appendChild(player);
+    }
+    player.currentTime = +a.dataset.t;
+    player.play();
+  }
+});
+
+// restore a search from the URL (#q=...) or show recent searches
+const fromHash = decodeURIComponent((location.hash.match(/q=([^&]+)/) || [])[1] || "");
+if (fromHash) { $("q").value = fromHash; search(); }
+else {
+  showRecent();
+  if (!recent().length) {
+    $("results").innerHTML = `<p class="hint">输入一个主题，会找出 Alex 讲到这个意思的所有片段，就算他没说这个词也会找到。<br>
+    例如：<code>recruiting</code>、<code>怎么定价</code>、<code>BANT</code>、<code>how to get first customers</code>。<br>
+    点橙色的时间，会直接跳到视频那一秒。</p>`;
+  }
+}
+</script>
+</body>
+</html>
