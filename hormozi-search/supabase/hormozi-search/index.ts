@@ -56,6 +56,29 @@ async function embedQuery(q: string): Promise<number[]> {
   return v.map((x) => x / norm);
 }
 
+// The transcripts are English. A query typed in Chinese (or any non-English text) is first
+// turned into a short English search query, so both the vector search and the AI check
+// read it by meaning. (Without this, 写广告 "write ads" was matched to "write off" taxes.)
+async function toEnglish(q: string): Promise<string> {
+  if (!/[^\x00-\x7f]/.test(q)) return q;
+  try {
+    const r = await fetch(`${GEMINI}/${RERANK_MODEL}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey() },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text:
+          `A business owner typed this search to find clips from Alex Hormozi's videos about business, sales, marketing, hiring, money and life:\n"${q}"\nRewrite it as a natural English search query with the same meaning, in business terms. Output only the English query.` }] }],
+        generationConfig: { temperature: 0, maxOutputTokens: 60 },
+      }),
+    });
+    const j = await r.json();
+    const t = String(j.candidates?.[0]?.content?.parts?.[0]?.text ?? "").trim().replace(/^"|"$/g, "");
+    return t && t.length < 200 ? t : q;
+  } catch {
+    return q;
+  }
+}
+
 type Row = Record<string, unknown> & { body: string; score: number; rel?: number | null };
 
 // Score one batch of chunks; returns index -> score (0-3).
@@ -137,7 +160,7 @@ Deno.serve(async (req) => {
     }
 
     if (!q) return json({ error: "empty query" }, 400);
-    const key = q.toLowerCase();
+    const key = "2:" + q.toLowerCase(); // "2:" = cache generation (bumped when search logic changes)
 
     const { data: ver } = await db.from("hormozi_config").select("value").eq("key", "corpus_version").single();
     const version = ver?.value ?? "";
@@ -145,17 +168,18 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (hit && hit.corpus_version === version) return json({ ...hit.results, cached: true });
 
-    const vec = await embedQuery(q);
+    const en = await toEnglish(q);
+    const vec = await embedQuery(en);
     const { data, error } = await db.rpc("hormozi_match", { q: JSON.stringify(vec), n: CANDIDATES });
     if (error) throw error;
     const rows = (data ?? []) as Row[];
-    const reranked = await rerank(q, rows);
+    const reranked = await rerank(en, rows);
     const results = (reranked ?? rows).map((r) => ({
       ...r,
       body: String(r.body).slice(0, 320),
       rel: reranked ? r.rel : null,
     }));
-    const payload = { results, reranked: !!reranked };
+    const payload = { results, reranked: !!reranked, query_en: en };
     if (reranked) {
       await db.from("hormozi_query_cache").upsert({ q: key, corpus_version: version, results: payload });
     }

@@ -40,6 +40,20 @@ py embed_upload.py                                     # embeds anything not yet
 YouTube rate-limits transcript downloads per IP. `--patient` waits 20 minutes and retries
 instead of stopping; keep `--sleep` at 10s or more.
 
+**When this PC is blocked** (`IpBlocked`), read the transcripts in a signed-in Chrome tab instead
+(this is how most of the first 605 videos were collected, ~10 s per video):
+
+1. `py chrome_receiver.py` — listens on `127.0.0.1:8765`, hands out the next video without a
+   transcript, saves what comes back to `transcripts/` and runs `embed_upload.py` every 20 saves.
+2. In a youtube.com tab, run the reader loop (Claude in Chrome does this): for each id from `/next`
+   it SPA-navigates to the video, opens the transcript panel (内容转文字), checks that the last
+   timestamp fits the video's duration and differs from the previous video (the panel can show the
+   previous video's text), then POSTs `/save` or `/skip`. Chrome asks once to allow local-network
+   access for youtube.com.
+
+Searches typed in Chinese are first rewritten into an English query (the transcripts are English),
+then embedded and re-checked by the AI.
+
 ## One-time setup
 
 - Edge function secret `GEMINI_API_KEY` (Supabase dashboard → Edge Functions → Secrets).
