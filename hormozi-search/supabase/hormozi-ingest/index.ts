@@ -51,6 +51,8 @@ Deno.serve(async (req) => {
       }));
       const { error } = await db.from("hormozi_chunks").insert(rows);
       if (error) throw error;
+      // new content invalidates cached search results
+      await db.from("hormozi_config").upsert({ key: "corpus_version", value: new Date().toISOString() });
     }
     return json({ ok: true, videos: body.videos?.length ?? 0, chunks: body.chunks?.length ?? 0 });
   } catch (e) {

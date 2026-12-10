@@ -206,23 +206,24 @@ async function search() {
   if (!q) return;
   state.q = q;
   $("q").blur();
-  $("status").textContent = "搜索中…";
+  $("status").textContent = "搜索中，AI 正在逐段检查是否真的相关（新的词约 5 秒）…";
   $("results").innerHTML = "";
   $("recent").innerHTML = "";
-  const cacheKey = "hz.q." + q.toLowerCase();
+  const cacheKey = "hz2.q." + q.toLowerCase();
   try {
     let data = JSON.parse(sessionStorage.getItem(cacheKey) || "null");
     if (!data) {
       const res = await fetch(API, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ q, n: 300 }),
+        body: JSON.stringify({ q }),
       });
       data = await res.json();
       if (!res.ok || data.error) throw new Error(data.error || res.statusText);
       try { sessionStorage.setItem(cacheKey, JSON.stringify(data)); } catch {}
     }
     state.raw = data.results || [];
+    state.reranked = !!data.reranked;
     remember(q);
     history.replaceState(null, "", "#q=" + encodeURIComponent(q));
     render();
@@ -238,15 +239,32 @@ $("f").addEventListener("submit", (e) => { e.preventDefault(); search(); });
 function render() {
   if (!state.raw) return;
   const rows = state.raw;
-  if (!rows.length) { $("status").textContent = "没有找到。"; return; }
-  const best = rows[0].score;
-  const keep = rows.filter((r) => r.score >= best - RELEVANCE_WINDOW).filter((r) =>
+  const reranked = rows.some((r) => r.rel != null) || state.reranked;
+  // AI-checked results: rel 2-3 = really about the topic, 1 = passing mention.
+  // Show passing mentions only when nothing stronger was found.
+  let pool;
+  if (reranked) {
+    const strong = rows.filter((r) => (r.rel || 0) >= 2);
+    pool = strong.length ? strong : rows;
+    state.weakOnly = !strong.length && rows.length > 0;
+  } else {
+    const best = rows[0]?.score ?? 0;
+    pool = rows.filter((r) => r.score >= best - RELEVANCE_WINDOW);
+    state.weakOnly = false;
+  }
+  const keep = pool.filter((r) =>
     state.kind === "all" ? true : state.kind === "guest" ? r.kind === "guest" : r.kind !== "guest");
+  if (!keep.length) {
+    $("status").textContent = `「${state.q}」：目前收录的视频里没有找到讲这个主题的片段。`;
+    $("results").innerHTML = "";
+    return;
+  }
 
   // group moments by video
   const byVideo = new Map();
   for (const r of keep) {
-    if (!byVideo.has(r.video_id)) byVideo.set(r.video_id, { ...r, moments: [], best: r.score });
+    // rank videos by AI relevance first, then by vector score
+    if (!byVideo.has(r.video_id)) byVideo.set(r.video_id, { ...r, moments: [], best: (r.rel || 0) * 10 + r.score });
     const v = byVideo.get(r.video_id);
     // skip moments that start within 40s of one we already have for this video
     if (v.moments.length >= MAX_MOMENTS || v.moments.some((m) => Math.abs(m.start_s - r.start_s) < 40)) continue;
@@ -258,12 +276,13 @@ function render() {
   else videos.sort((a, b) => b.best - a.best);
   videos = videos.slice(0, MAX_VIDEOS);
   for (const v of videos) {
-    if (state.sort === "rel") v.moments.sort((a, b) => b.score - a.score);
+    if (state.sort === "rel") v.moments.sort((a, b) => ((b.rel || 0) - (a.rel || 0)) || (b.score - a.score));
     else v.moments.sort((a, b) => a.start_s - b.start_s);
   }
 
   const n = videos.reduce((s, v) => s + v.moments.length, 0);
-  $("status").textContent = `「${state.q}」：${videos.length} 个视频，${n} 个片段`;
+  $("status").textContent = `「${state.q}」：${videos.length} 个视频，${n} 个片段` +
+    (state.weakOnly ? "（只找到顺带提到的片段）" : "");
   $("results").innerHTML = videos.map(videoHtml).join("");
 }
 
