@@ -13,6 +13,7 @@ Several independent projects share one repo, `Claude-Project` (renamed from `spa
 | `restaurant-site/` | 拾山 SHISHAN restaurant landing page | — |
 | `heritage-collection/` | The Heritage Collection by Daily Coffee (Penang) website. Single page + `images/` + vendored GSAP/Lenis in `js/` | — |
 | `marketing/pulse-launch-video/` | Pulse launch video (VSL, English, 1:30 MP4) and the scripts that render it | `marketing/pulse-launch-video/README.md` |
+| `hormozi-search/` | Semantic search over Alex Hormozi's videos, jumps to the exact second. Page + Supabase `hormozi_*` tables/edge functions + local `pipeline/` | `hormozi-search/README.md` |
 | root `*.py` | F&B lead pipeline: scraping (`scrap*.py`), ICP qualification with Gemini (`analyze_leads.py`), cold emails (`generate_emails.py`), `leads_app.py` | `scrap.md`, `pp.md`, `icp.md`, `coldemail.md` |
 
 The web apps have no build step and no dependencies: open `index.html` in a browser, or serve with `py -m http.server`.
