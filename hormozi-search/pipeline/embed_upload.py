@@ -67,7 +67,12 @@ def embed(texts, title, key):
         "outputDimensionality": DIM,
     } for t in texts]}
     for attempt in range(8):
-        r = requests.post(EMBED_URL, json=body, headers={"x-goog-api-key": key}, timeout=120)
+        try:
+            r = requests.post(EMBED_URL, json=body, headers={"x-goog-api-key": key}, timeout=120)
+        except requests.RequestException as e:
+            print(f"   gemini network error ({type(e).__name__}), retrying", flush=True)
+            time.sleep(15 * (attempt + 1))
+            continue
         if r.status_code == 200:
             out = []
             for e in r.json()["embeddings"]:
@@ -86,8 +91,13 @@ def embed(texts, title, key):
 
 def ingest(payload, token):
     for attempt in range(5):
-        r = requests.post(f"{FUNCTIONS}/hormozi-ingest", json=payload,
-                          headers={"x-ingest-token": token}, timeout=180)
+        try:
+            r = requests.post(f"{FUNCTIONS}/hormozi-ingest", json=payload,
+                              headers={"x-ingest-token": token}, timeout=180)
+        except requests.RequestException as e:
+            print(f"   ingest network error ({type(e).__name__}), retrying", flush=True)
+            time.sleep(15 * (attempt + 1))
+            continue
         if r.status_code == 200:
             return r.json()
         print(f"   ingest {r.status_code}: {r.text[:200]}", flush=True)
