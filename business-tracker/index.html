@@ -744,7 +744,7 @@ const I18N = {
     'ch.before':'Before','ch.after':'After','ch.change':'Change','ch.target':'Target','ch.span':'{a} days before vs {b} days after',
     'ch.noAfter':'Nothing logged since this change yet.','ch.noBefore':'Nothing logged before this change, so there is nothing to compare with.',
     'ch.better':'Better · 95% confidence','ch.worse':'Worse · 95% confidence','ch.tie':'No clear change yet','ch.perDay':'/ day',
-    'ch.foot':'After = from the change to today (up to 90 days). Before = the same number of days right before it (at least 7). Logging a newer change never shortens an older one; when two changes share days, Pulse flags the overlap. Rates are judged on their counts (Bayesian chance it improved); counts and money are judged day by day. A verdict needs 7 days after and, for rates, 30 in the base number on each side. A/B test numbers are left out.',
+    'ch.foot':'After = from the change to today (up to 90 days). Before = the same number of days right before it (at least 7). Logging a newer change never shortens an older one; when two changes share days, Pulse flags the overlap. A verdict waits for enough volume, not enough days: a rate needs enough of its base number (e.g. reached) on each side, a count needs enough counted (new clients, leads), and money needs enough days of numbers. Enough means enough to spot a 30% change, or less when the gap is big. A/B test numbers are left out.',
     'hz.changes':'Fix the constraint one change at a time. Log it, then watch the step it should move.',
     'kp.shared':'The cards and their order are the same in every industry.',
     'tv.new':'New test','tv.edit':'Edit test','tv.name':'Name','tv.namePh':'e.g. Email opener',
@@ -783,13 +783,15 @@ const I18N = {
     'ch.chart':'Metric over time','ch.chartF':'= a change. Weekly; tap a metric to switch, drag on the chart to read a week.',
     'ch.daily':'day by day','ch.dailyF':'Flat dashed lines: the average before and after. The orange line is the day of the change.',
     'ch.allSteps':'Every step, before vs after','ch.resQ':'What did you do with it?','ch.res.keep':'Kept','ch.res.revert':'Rolled back',
-    'ch.k.better':'Worked','ch.k.worse':'Made it worse','ch.k.flat':'No clear change','ch.k.wait':'Watching',
+    'ch.k.better':'Worked','ch.k.worse':'Made it worse','ch.k.flat':'No clear change','ch.k.wait':'Watching','ch.k.noisy':'Too noisy','ch.prog':'data {p}',
     'ch.v.better':'It worked: {m} went from {b} to {a} ({l}). {p} sure it isn’t luck.',
     'ch.v.worse':'It made things worse: {m} went from {b} to {a} ({l}). {p} sure it’s real. Think about rolling it back.',
-    'ch.v.flat':'No clear change after {d} days: {m} went from {b} to {a} ({l}), which could still be luck.',
-    'ch.v.wait':'Watching: {d} days since the change. Give it at least 7 days{need} before judging. So far {m}: {b} → {a}.',
-    'ch.v.needN':' and 30 {s} on each side',
-    'ch.v.wait14':'Watching: {d} days since the change and no clear gap yet. Pulse calls it at 14 days. So far {m}: {b} → {a} ({l}).',
+    'ch.v.flat':'Enough data now ({nb} before, {na} after) and no clear change: {m} went from {b} to {a} ({l}). If it moved it at all, it was by less than 30%.',
+    'ch.v.wait':'Watching: not enough data yet. Spotting a 30% change takes about {need} on each side; so far {nb} before and {na} after. {m}: {b} → {a} ({l}).',
+    'ch.v.leadUp':'Looking good: {m} went from {b} to {a} ({l}), {p} sure. About {left} more to confirm it.',
+    'ch.v.leadDown':'Looking worse: {m} went from {b} to {a} ({l}), {p} sure. About {left} more to confirm it.',
+    'ch.v.noisy':'{m} jumps around too much from day to day: spotting a 30% change would take about {need} on each side, so Pulse won’t call it. Counts and rates (new clients, close rate) show a change much sooner. So far {b} → {a} ({l}).',
+    'ch.nOf':'{n} {s}','ch.nDays':'{n} days',
     'ch.v.info':'{m} went from {b} to {a} ({l}). This metric doesn’t get a confidence check, so read it with the other steps.',
     'ch.v.none':'No target metric set. Every step is compared below; edit the change to pick the metrics it should move.',
     'ch.editF':'Log one change at a time and the day it started. Pulse compares the days before with the days after, and marks the change on your charts.',
@@ -1052,7 +1054,7 @@ const I18N = {
     'ch.before':'改之前','ch.after':'改之后','ch.change':'变化','ch.target':'目标','ch.span':'改之前 {a} 天 vs 改之后 {b} 天',
     'ch.noAfter':'改动之后还没有记录。','ch.noBefore':'改动之前没有记录，没有东西可以比较。',
     'ch.better':'明显变好 · 95% 置信','ch.worse':'明显变差 · 95% 置信','ch.tie':'还看不出差别','ch.perDay':'/ 天',
-    'ch.foot':'改之后 = 从改动那天到今天（最多 90 天）。改之前 = 改动前紧挨着的同样天数（至少 7 天）。之后再记新改动，不会把旧改动的时间切短；两个改动的时间重叠时，会标出“重叠”提醒你。比率按次数判断（贝叶斯：真的变好的概率），数量和金额按每天的数字判断。要改之后满 7 天，比率还要前后各有 30 个基数，才会下结论。A/B 测试的数字不计入。',
+    'ch.foot':'改之后 = 从改动那天到今天（最多 90 天）。改之前 = 改动前紧挨着的同样天数（至少 7 天）。之后再记新改动，不会把旧改动的时间切短；两个改动的时间重叠时，会标出“重叠”提醒你。下结论看的是数据量，不是天数：比率看前后各有多少基数（例如已触达），数量看数到多少个（新客户、leads），金额看有几天的数字。量够看出 30% 的变化才下结论，差距很大时需要的量更少。A/B 测试的数字不计入。',
     'hz.changes':'一次只改一个地方来解决 constraint。记下来，再看它该推动的那一步有没有变。',
     'kp.shared':'六个格子和顺序在所有行业都一样。',
     'tv.new':'新建测试','tv.edit':'编辑测试','tv.name':'名称','tv.namePh':'例如：开场白',
@@ -1091,13 +1093,15 @@ const I18N = {
     'ch.chart':'指标走势','ch.chartF':'= 一个改动。按周显示；点上面的指标切换，在图上拖动看每周的数字。',
     'ch.daily':'每天','ch.dailyF':'两条横虚线是改之前和改之后的平均值，橙色竖线是改动那天。',
     'ch.allSteps':'每一步前后对比','ch.resQ':'这个改动后来怎样？','ch.res.keep':'保留了','ch.res.revert':'撤回了',
-    'ch.k.better':'有效','ch.k.worse':'变差','ch.k.flat':'没有明显变化','ch.k.wait':'观察中',
+    'ch.k.better':'有效','ch.k.worse':'变差','ch.k.flat':'没有明显变化','ch.k.wait':'观察中','ch.k.noisy':'波动太大','ch.prog':'数据量 {p}',
     'ch.v.better':'有效：{m} 从 {b} 变成 {a}（{l}），有 {p} 的把握不是运气。',
     'ch.v.worse':'变差了：{m} 从 {b} 变成 {a}（{l}），有 {p} 的把握是真的变差。考虑撤回。',
-    'ch.v.flat':'改了 {d} 天，没有明显变化：{m} 从 {b} 到 {a}（{l}），这点差别可能只是运气。',
-    'ch.v.wait':'观察中：改了 {d} 天。至少要 7 天{need}再下结论。目前 {m}：{b} → {a}。',
-    'ch.v.needN':'，并且前后各有 30 个{s}',
-    'ch.v.wait14':'观察中：改了 {d} 天，还看不出明显差别，满 14 天再下结论。目前 {m}：{b} → {a}（{l}）。',
+    'ch.v.flat':'数据量已经够了（改之前 {nb}，改之后 {na}），没有明显变化：{m} 从 {b} 到 {a}（{l}）。就算有影响，也小于 30%。',
+    'ch.v.wait':'观察中：数据量还不够。前后各要约 {need}，才看得出 30% 的变化；目前改之前 {nb}，改之后 {na}。{m}：{b} → {a}（{l}）。',
+    'ch.v.leadUp':'看起来有效：{m} 从 {b} 变成 {a}（{l}），有 {p} 的把握。再约 {left}，就能确认。',
+    'ch.v.leadDown':'看起来变差：{m} 从 {b} 变成 {a}（{l}），有 {p} 的把握。再约 {left}，就能确认。',
+    'ch.v.noisy':'{m} 每天起伏太大：前后各要约 {need}的数字才看得出 30% 的变化，所以不下结论。新客户数、成交率这类次数和比率会快很多。目前 {b} → {a}（{l}）。',
+    'ch.nOf':'{n} 个{s}','ch.nDays':'{n} 天',
     'ch.v.info':'{m} 从 {b} 变成 {a}（{l}）。这个指标不做把握度判断，请配合下面每一步一起看。',
     'ch.v.none':'没有设定目标指标，下面列出每一步的前后对比。编辑这个改动可以选它应该影响的指标（可选多个）。',
     'ch.editF':'一次记一个改动，以及开始的日期。Pulse 会比较改之前和改之后的天数，并在图表上标出这个改动。',
@@ -3524,7 +3528,7 @@ function openConclude(ts, R) {
    Later changes never shorten an earlier one: overlapping changes are flagged instead, as their effects mix. */
 const CH_TYPES = ['sales', 'offer', 'mkt', 'price', 'product', 'ops', 'other'];
 const CH_COL = { sales: 'var(--blue)', offer: 'var(--purple)', mkt: 'var(--pink)', price: 'var(--green)', product: 'var(--teal)', ops: 'var(--orange)', other: 'var(--text3)' };
-const CH_MAX = 90;
+const CH_MAX = 90, CH_MDE = .3;   // the smallest change worth spotting: 30%
 const chTag = ch => ch.type ? `<span class="ctag" style="--c:${CH_COL[ch.type] || CH_COL.other}">${esc(t('ct.' + ch.type))}</span>` : '';
 function changeWindows(ch) {
   const td = today(), cap = addDays(ch.date, CH_MAX - 1);
@@ -3587,21 +3591,44 @@ function changeImpact(ch, key) {
   if (!B || !B.n) { I.k = 'nobefore'; return I; }
   if (!A || !A.n) { I.k = 'noafter'; return I; }
   if (!m) return I;
-  const down = m.better === 'down', pr = propOf(m.key);
+  /* judged on volume, not on days: a verdict comes once there is enough data to see a CH_MDE change,
+     or sooner when the gap is so big that less data already proves it (same rule as A/B tests) */
+  const down = m.better === 'down', pr = propOf(m.key), Z = 1.96 + .8416;
+  const callAt = (needFor, lift) => Math.min(needFor(CH_MDE), needFor(Math.max(CH_MDE, Math.abs(lift || 0))));
+  let needFor;
   if (pr) {
-    I.pr = pr; I.vb = m.calc(B); I.va = m.calc(A);
+    // a rate: the volume is its base number (e.g. reached), each side
+    I.pr = pr; I.vb = m.calc(B); I.va = m.calc(A); I.unit = baseName(pr); I.days = false;
     I.cmp = compareRates(B.S[pr.b] || 0, B.S[pr.a] || 0, A.S[pr.b] || 0, A.S[pr.a] || 0, down);
-    I.enough = Math.min(B.S[pr.a] || 0, A.S[pr.a] || 0) >= 30;
+    I.nb = B.S[pr.a] || 0; I.na = A.S[pr.a] || 0;
+    const base = I.cmp ? I.cmp.rc : 0;
+    needFor = mde => Math.max(30, sampleNeeded(base, mde));
+  } else if (m.additive && m.fmt !== 'money') {
+    // a count (new clients, leads…): the volume is how many were counted, each side (Poisson rates per day)
+    const xb = m.calc(B) || 0, xa = m.calc(A) || 0;
+    I.vb = xb / w.bDays; I.va = xa / w.aDays; I.unit = m.name(); I.days = false; I.nb = Math.round(xb); I.na = Math.round(xa);
+    const pb = { m: (xb + .5) / w.bDays, v: (xb + .5) / w.bDays ** 2 }, pa = { m: (xa + .5) / w.aDays, v: (xa + .5) / w.aDays ** 2 };
+    let win = normCdf((pa.m - pb.m) / Math.sqrt(pb.v + pa.v)); if (down) win = 1 - win;
+    I.cmp = { rc: I.vb, rv: I.va, win, lift: I.vb ? (I.va - I.vb) / I.vb : null };
+    needFor = mde => Math.max(10, Math.ceil(Z * Z * (2 + mde) / (mde * mde)));
   } else if (m.additive) {
+    // money: no natural count, so the volume is days of numbers; noisier days need more of them
     const bd = dayVals(m, w.bFrom, w.bTo), ad = dayVals(m, w.aFrom, w.aEnd);
     I.vb = bd.reduce((s, v) => s + v, 0) / bd.length; I.va = ad.reduce((s, v) => s + v, 0) / ad.length;
-    I.cmp = compareMeans(bd, ad, down); I.enough = w.bDays >= 7;
+    I.cmp = compareMeans(bd, ad, down); I.days = true; I.nb = bd.length; I.na = ad.length;
+    const vr = bd.length > 1 ? bd.reduce((s, v) => s + (v - I.vb) ** 2, 0) / (bd.length - 1) : 0;
+    needFor = mde => Math.max(7, I.vb > 0 ? Math.ceil(2 * Z * Z * vr / (mde * I.vb) ** 2) : 7);
   } else { I.vb = m.calc(B); I.va = m.calc(A); I.k = 'info'; return I; }
-  const c = I.cmp;
-  if (w.aDays < 7 || !I.enough || !c) I.k = 'wait';
-  else if (c.win >= .95) I.k = 'better';
-  else if (c.win <= .05) I.k = 'worse';
-  else I.k = w.aDays >= 14 ? 'flat' : 'wait';
+  const c = I.cmp, nmin = Math.min(I.nb, I.na);
+  I.need = needFor(CH_MDE);
+  I.target = c ? callAt(needFor, c.lift) : I.need;
+  I.left = Math.max(0, I.target - nmin);
+  if (I.days && I.need > CH_MAX) { I.k = 'noisy'; return I; }   // too spiky day to day to ever call within the window
+  const lead = !c ? '' : c.win >= .95 ? 'up' : c.win <= .05 ? 'down' : '';
+  if (!c) I.k = 'wait';
+  else if (lead) { if (nmin >= I.target) I.k = lead === 'up' ? 'better' : 'worse'; else { I.k = 'wait'; I.lead = lead; } }
+  else I.k = nmin >= I.need ? 'flat' : 'wait';   // no clear gap: wait for the full volume before calling it flat
+  if (I.k === 'wait') I.prog = Math.min(.99, nmin / (I.lead ? I.target : I.need));
   return I;
 }
 const impVal = (I, v) => I.m.fmt === 'pct' || !I.m.additive ? fmtVal(v, I.m.fmt) : perDayVal(I.m, v);
@@ -3611,26 +3638,27 @@ function changeVerdict(I) {
   if (I.k === 'noafter') return t('ch.noAfter');
   if (I.k === 'none') return t('ch.v.none');
   const p = { m: I.m.name(), b: impVal(I, I.vb), a: impVal(I, I.va), l: impLift(I), p: I.cmp ? pctTxt(I.k === 'worse' ? 1 - I.cmp.win : I.cmp.win) : '', d: I.w.aDays };
-  if (I.k === 'wait') p.need = I.pr ? t('ch.v.needN', { s: baseName(I.pr) }) : '';
-  if (I.k === 'wait' && I.w.aDays >= 7 && I.enough && I.cmp) return t('ch.v.wait14', p);   // enough data, just no clear gap yet
+  const u = n => t(I.days ? 'ch.nDays' : 'ch.nOf', { n: fmtNum(n), s: I.unit });
+  Object.assign(p, { na: u(I.na), nb: u(I.nb), need: u(I.need), left: u(I.left) });
+  if (I.k === 'wait') return t(I.lead ? 'ch.v.lead' + (I.lead === 'up' ? 'Up' : 'Down') : 'ch.v.wait', p);
   return t('ch.v.' + I.k, p);
 }
-const CH_ICON = { better: 'up', worse: 'down', flat: 'minus', wait: 'info', info: 'info', none: 'info', nobefore: 'info', noafter: 'info' };
+const CH_ICON = { noisy: 'info', better: 'up', worse: 'down', flat: 'minus', wait: 'info', info: 'info', none: 'info', nobefore: 'info', noafter: 'info' };
 /* one status for a change with several metrics: any worse wins, then any better, then still watching */
 function changeOverall(Is) {
   const ks = Is.map(I => I.k);
-  for (const k of ['worse', 'better', 'wait', 'flat', 'info']) if (ks.includes(k)) return k;
+  for (const k of ['worse', 'better', 'wait', 'flat', 'noisy', 'info']) if (ks.includes(k)) return k;
   return ks[0] || 'none';
 }
-const kChip = k => ['better', 'worse', 'flat', 'wait'].includes(k) ? `<span class="tbadge ${k === 'better' ? 'sig' : k === 'worse' ? 'bad' : k === 'wait' ? 'small' : ''}">${esc(t('ch.k.' + k))}</span>` : '';
+const kChip = (k, I) => ['better', 'worse', 'flat', 'wait', 'noisy'].includes(k) ? `<span class="tbadge ${k === 'better' ? 'sig' : k === 'worse' ? 'bad' : k === 'wait' ? 'small' : ''}">${esc(t('ch.k.' + k))}${I && k === 'wait' && I.prog != null ? ' · ' + esc(t('ch.prog', { p: Math.max(1, Math.floor(I.prog * 100)) + '%' })) : ''}</span>` : '';
 function changeImpacts(ch) {
   const ks = chMetrics(ch);
   return ks.length ? ks.map(k => changeImpact(ch, k)) : [changeImpact(ch, null)];
 }
 function changeItem(ch) {
   const Is = changeImpacts(ch), k = changeOverall(Is), multi = Is.length > 1;
-  const imp = Is.filter(I => I.m && I.vb != null && I.va != null).map(I => `<div class="tl-imp"><span>${esc(I.m.name())}</span> <b class="num">${esc(impVal(I, I.vb))} → ${esc(impVal(I, I.va))}</b>${I.vb ? ` <span class="num ${I.k === 'better' ? 'up' : I.k === 'worse' ? 'down' : 'muted'}">${esc(impLift(I))}</span>` : ''}${multi ? ' ' + kChip(I.k) : ''}</div>`).join('');
-  const chip = multi ? '' : kChip(k);
+  const imp = Is.filter(I => I.m && I.vb != null && I.va != null).map(I => `<div class="tl-imp"><span>${esc(I.m.name())}</span> <b class="num">${esc(impVal(I, I.vb))} → ${esc(impVal(I, I.va))}</b>${I.vb ? ` <span class="num ${I.k === 'better' ? 'up' : I.k === 'worse' ? 'down' : 'muted'}">${esc(impLift(I))}</span>` : ''}${multi ? ' ' + kChip(I.k, I) : ''}</div>`).join('');
+  const chip = multi ? '' : kChip(k, Is[0]);
   const res = ch.res ? `<span class="tbadge">${esc(t('ch.res.' + ch.res))}</span>` : '';
   const ovl = Is[0].w.others.length ? `<span class="tbadge">${esc(t('ch.ovl', { n: Is[0].w.others.length }))}</span>` : '';
   return `<div class="tl-it tap" role="button" tabindex="0" data-open="change:${esc(ch.id)}"><i class="tl-dot ${k}"></i>
