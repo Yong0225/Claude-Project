@@ -383,6 +383,8 @@ svg{display:block}
 .tl-imp{font-size:13px;color:var(--text2);margin-top:3px}
 .tl-imp b{color:var(--text);font-weight:600}
 .tl-chips{display:flex;flex-wrap:wrap;gap:6px}
+.tl-imp .tbadge{vertical-align:1px}
+.chip .chx{margin-left:6px;opacity:.7;font-weight:500}
 .tl-it .cv{width:8px;height:14px;color:var(--text3);flex:none;margin-top:6px}
 .ctag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);white-space:nowrap}
 .ctypes{flex-wrap:wrap}
@@ -733,14 +735,16 @@ const I18N = {
     'md.cashPct':'How much of what you sold you collected up front, across all deals. Hormozi: the more cash you collect now, the more you can spend to get the next client.',
     'md.units':'How many units you sold. Equals clients won unless you log units sold.',
     'ch.new':'Log a change','ch.edit':'Edit change','ch.date':'Date changed','ch.name':'What changed','ch.namePh':'e.g. new opener that compliments their photos',
-    'ch.metric':'Metric it should move','ch.none':'Not set','ch.note':'Details','ch.notePh':'Optional: old version vs new version',
+    'ch.metric':'Metrics it should move','ch.addM':'+ Add another metric','ch.pickM':'+ Pick a metric','ch.rmM':'Remove {m}',
+    'ch.metricF':'Pick every number you expect this change to move. Each one gets its own verdict.',
+    'ch.ovl':'Overlaps {n}','ch.overlap':'Other changes fall in the same days: {n}. Their effects mix together, so these numbers can’t tell you which change did it.','ch.none':'Not set','ch.note':'Details','ch.notePh':'Optional: old version vs new version',
     'ch.delete':'Delete change','ch.delQ':'Delete this change? Your logged numbers stay as they are.','ch.deleted':'Change deleted',
     'ch.empty.h':'Change one thing, see what it did',
     'ch.empty.p':'Log the day you change a detail, like your opener, your offer or a follow-up step. Pulse compares the days before with the days after, step by step, so you know whether it fixed your constraint.',
-    'ch.before':'Before','ch.after':'After','ch.change':'Change','ch.target':'Target','ch.span':'{a} days before vs {b} days after','ch.untilNext':'after stops at the next change',
+    'ch.before':'Before','ch.after':'After','ch.change':'Change','ch.target':'Target','ch.span':'{a} days before vs {b} days after',
     'ch.noAfter':'Nothing logged since this change yet.','ch.noBefore':'Nothing logged before this change, so there is nothing to compare with.',
     'ch.better':'Better · 95% confidence','ch.worse':'Worse · 95% confidence','ch.tie':'No clear change yet','ch.perDay':'/ day',
-    'ch.foot':'Before = the same number of days right before the change (at least 7, never before the previous change). After = from the change to today, or to the next change, so each change is measured on its own. Rates are judged on their counts (Bayesian chance it improved); counts and money are judged day by day. A verdict needs 7 days after and, for rates, 30 in the base number on each side. A/B test numbers are left out.',
+    'ch.foot':'After = from the change to today (up to 90 days). Before = the same number of days right before it (at least 7). Logging a newer change never shortens an older one; when two changes share days, Pulse flags the overlap. Rates are judged on their counts (Bayesian chance it improved); counts and money are judged day by day. A verdict needs 7 days after and, for rates, 30 in the base number on each side. A/B test numbers are left out.',
     'hz.changes':'Fix the constraint one change at a time. Log it, then watch the step it should move.',
     'kp.shared':'The cards and their order are the same in every industry.',
     'tv.new':'New test','tv.edit':'Edit test','tv.name':'Name','tv.namePh':'e.g. Email opener',
@@ -785,8 +789,9 @@ const I18N = {
     'ch.v.flat':'No clear change after {d} days: {m} went from {b} to {a} ({l}), which could still be luck.',
     'ch.v.wait':'Watching: {d} days since the change. Give it at least 7 days{need} before judging. So far {m}: {b} → {a}.',
     'ch.v.needN':' and 30 {s} on each side',
+    'ch.v.wait14':'Watching: {d} days since the change and no clear gap yet. Pulse calls it at 14 days. So far {m}: {b} → {a} ({l}).',
     'ch.v.info':'{m} went from {b} to {a} ({l}). This metric doesn’t get a confidence check, so read it with the other steps.',
-    'ch.v.none':'No target metric set. Every step is compared below; edit the change to pick the metric it should move.',
+    'ch.v.none':'No target metric set. Every step is compared below; edit the change to pick the metrics it should move.',
     'ch.editF':'Log one change at a time and the day it started. Pulse compares the days before with the days after, and marks the change on your charts.',
     'log.qvHint':'Logged under this variant only: A/B test numbers stay in the A/B test and never change your funnel or totals.',
 
@@ -1038,14 +1043,16 @@ const I18N = {
     'md.cashPct':'卖出去的钱有多少是马上收到的。Hormozi：现在收到的现金越多，你就越有本钱去拿下一个客户。',
     'md.units':'卖出了多少件。没有填卖出件数时，就等于成交数。',
     'ch.new':'记录一个改动','ch.edit':'编辑改动','ch.date':'哪天改的','ch.name':'改了什么','ch.namePh':'例如：开场白改成先夸他们的照片',
-    'ch.metric':'想改善的指标','ch.none':'不指定','ch.note':'细节','ch.notePh':'选填：旧版本和新版本分别是什么',
+    'ch.metric':'想改善的指标（可选多个）','ch.addM':'+ 再加一个指标','ch.pickM':'+ 选择指标','ch.rmM':'移除 {m}',
+    'ch.metricF':'这个改动可能影响的指标都选上，每个指标会分开判断。',
+    'ch.ovl':'与 {n} 个改动重叠','ch.overlap':'同一段时间还有其他改动：{n}。它们的效果会混在一起，这些数字分不清是哪一个改动带来的。','ch.none':'不指定','ch.note':'细节','ch.notePh':'选填：旧版本和新版本分别是什么',
     'ch.delete':'删除这个改动','ch.delQ':'删除这个改动？已记录的数据不受影响。','ch.deleted':'已删除改动',
     'ch.empty.h':'改一个细节，看它带来什么',
     'ch.empty.p':'每次改了流程里的一个细节（开场白、offer、跟进的某一步），就记下哪天改了什么。Pulse 会一步一步比较改之前和改之后，你就知道有没有解决掉 constraint。',
-    'ch.before':'改之前','ch.after':'改之后','ch.change':'变化','ch.target':'目标','ch.span':'改之前 {a} 天 vs 改之后 {b} 天','ch.untilNext':'改之后算到下一个改动为止',
+    'ch.before':'改之前','ch.after':'改之后','ch.change':'变化','ch.target':'目标','ch.span':'改之前 {a} 天 vs 改之后 {b} 天',
     'ch.noAfter':'改动之后还没有记录。','ch.noBefore':'改动之前没有记录，没有东西可以比较。',
     'ch.better':'明显变好 · 95% 置信','ch.worse':'明显变差 · 95% 置信','ch.tie':'还看不出差别','ch.perDay':'/ 天',
-    'ch.foot':'改之前 = 改动前紧挨着的同样天数（至少 7 天，不会早于上一个改动）。改之后 = 从改动那天到今天，或到下一个改动前一天，所以每个改动单独衡量。比率按次数判断（贝叶斯：真的变好的概率），数量和金额按每天的数字判断。要改之后满 7 天，比率还要前后各有 30 个基数，才会下结论。A/B 测试的数字不计入。',
+    'ch.foot':'改之后 = 从改动那天到今天（最多 90 天）。改之前 = 改动前紧挨着的同样天数（至少 7 天）。之后再记新改动，不会把旧改动的时间切短；两个改动的时间重叠时，会标出“重叠”提醒你。比率按次数判断（贝叶斯：真的变好的概率），数量和金额按每天的数字判断。要改之后满 7 天，比率还要前后各有 30 个基数，才会下结论。A/B 测试的数字不计入。',
     'hz.changes':'一次只改一个地方来解决 constraint。记下来，再看它该推动的那一步有没有变。',
     'kp.shared':'六个格子和顺序在所有行业都一样。',
     'tv.new':'新建测试','tv.edit':'编辑测试','tv.name':'名称','tv.namePh':'例如：开场白',
@@ -1090,8 +1097,9 @@ const I18N = {
     'ch.v.flat':'改了 {d} 天，没有明显变化：{m} 从 {b} 到 {a}（{l}），这点差别可能只是运气。',
     'ch.v.wait':'观察中：改了 {d} 天。至少要 7 天{need}再下结论。目前 {m}：{b} → {a}。',
     'ch.v.needN':'，并且前后各有 30 个{s}',
+    'ch.v.wait14':'观察中：改了 {d} 天，还看不出明显差别，满 14 天再下结论。目前 {m}：{b} → {a}（{l}）。',
     'ch.v.info':'{m} 从 {b} 变成 {a}（{l}）。这个指标不做把握度判断，请配合下面每一步一起看。',
-    'ch.v.none':'没有设定目标指标，下面列出每一步的前后对比。编辑这个改动可以选它应该影响的指标。',
+    'ch.v.none':'没有设定目标指标，下面列出每一步的前后对比。编辑这个改动可以选它应该影响的指标（可选多个）。',
     'ch.editF':'一次记一个改动，以及开始的日期。Pulse 会比较改之前和改之后的天数，并在图表上标出这个改动。',
     'log.qvHint':'只记在这个版本下：A/B 测试的数字只在 A/B 测试里比较，不会算进漏斗和总数。',
 
@@ -1233,7 +1241,7 @@ function cleanItems(list, cats) {
   return out;
 }
 const DEFAULT_STAGES = ['leads', 'contacted', 'opened', 'replied', 'meeting', 'proposal', 'won'];
-const DATA_FV = 11;   // data format version; the server refuses pushes from pages that write an older one (3: positive replies, 4: referrals, 5: negative replies, 6: industries, 7: named cost items, 8: named revenue items, 9: change log, units sold, contract value sold, 10: % paid up front per new-client payment, 11: A/B test hypothesis / metric / status, change types)
+const DATA_FV = 12;   // data format version; the server refuses pushes from pages that write an older one (3: positive replies, 4: referrals, 5: negative replies, 6: industries, 7: named cost items, 8: named revenue items, 9: change log, units sold, contract value sold, 10: % paid up front per new-client payment, 11: A/B test hypothesis / metric / status, change types, 12: several metrics per change)
 /* positive ("pos"), referral ("ref": "talk to our manager") and negative ("neg") replies are logged as
    parts of the "replied" stage; whatever is left over is unclassified */
 const POS = 'pos', REF = 'ref', NEG = 'neg', SPLIT = [POS, REF, NEG];
@@ -1319,6 +1327,7 @@ function normalize(d, isWs) {
     changes: (d.changes || []).filter(x => x && x.id && isDay(x.date)).map(x => ({
       id: String(x.id), date: x.date, name: String(x.name || '').slice(0, 80), note: String(x.note || '').slice(0, 300),
       metric: x.metric ? String(x.metric) : '', u: +x.u || 0,
+      ...(Array.isArray(x.ms) && x.ms.length ? { ms: [...new Set(x.ms.map(String))].slice(0, 6) } : {}),
       ...(x.type ? { type: String(x.type).slice(0, 20) } : {}), ...(x.res === 'keep' || x.res === 'revert' ? { res: x.res } : {})
     })),
     goals: (d.goals || []).filter(g => g && g.metric).map(g => ({
@@ -3511,29 +3520,31 @@ function openConclude(ts, R) {
 }
 
 /* ---- change log: annotate the day you changed something, then read its impact (Mixpanel / GA annotations) ----
-   after = the change day to today, or to the day before the next change (one variable at a time);
-   before = the same number of days right before it (at least 7), never earlier than the previous change */
+   after = the change day to today (at most CH_MAX days); before = the same number of days right before it (at least 7).
+   Later changes never shorten an earlier one: overlapping changes are flagged instead, as their effects mix. */
 const CH_TYPES = ['sales', 'offer', 'mkt', 'price', 'product', 'ops', 'other'];
 const CH_COL = { sales: 'var(--blue)', offer: 'var(--purple)', mkt: 'var(--pink)', price: 'var(--green)', product: 'var(--teal)', ops: 'var(--orange)', other: 'var(--text3)' };
+const CH_MAX = 90;
 const chTag = ch => ch.type ? `<span class="ctag" style="--c:${CH_COL[ch.type] || CH_COL.other}">${esc(t('ct.' + ch.type))}</span>` : '';
 function changeWindows(ch) {
-  const td = today(), dates = DB.changes.map(x => x.date);
-  const later = dates.filter(d => d > ch.date).sort()[0], earlier = dates.filter(d => d < ch.date).sort().pop();
-  const aFrom = ch.date, aTo = later ? addDays(later, -1) : td, aEnd = aTo < td ? aTo : td;
+  const td = today(), cap = addDays(ch.date, CH_MAX - 1);
+  const aFrom = ch.date, aEnd = cap < td ? cap : td;
   const aDays = aEnd >= aFrom ? daysBetween(aFrom, aEnd) + 1 : 0;
   const bTo = addDays(ch.date, -1);
   let bFrom = addDays(ch.date, -Math.max(aDays, 7));
-  if (earlier && bFrom < earlier) bFrom = earlier;
   const fd = firstDate(); if (fd && bFrom < fd) bFrom = fd;
   const bDays = bTo >= bFrom ? daysBetween(bFrom, bTo) + 1 : 0;
-  return { aFrom, aEnd, aDays, bFrom, bTo, bDays, later };
+  const others = (DB.changes || []).filter(x => x.id !== ch.id && x.date >= bFrom && x.date <= aEnd).sort((a, b) => a.date < b.date ? -1 : 1);
+  return { aFrom, aEnd, aDays, bFrom, bTo, bDays, others };
 }
 /* metrics a change can be judged on: rates and counts of the period itself, not the 90-day unit numbers */
 const changeMetricOk = m => !m.unit && m.group !== 'hz';
+/* the metrics a change should move (older changes have one, in `metric`) */
+const chMetrics = ch => (ch.ms && ch.ms.length ? ch.ms : ch.metric ? [ch.metric] : []).filter(k => MX[k] && changeMetricOk(MX[k]));
 function changeRows(ch, B, A) {
   const st = DB.stages, rows = [], seen = new Set();
   const push = r => { if (!seen.has(r.key) && MX[r.key]) { seen.add(r.key); rows.push(r); } };
-  if (ch.metric && MX[ch.metric]) push({ key: ch.metric, tgt: true, ...(propOf(ch.metric) || {}) });
+  for (const k of chMetrics(ch)) push({ key: k, tgt: true, ...(propOf(k) || {}) });
   for (let i = 1; i < st.length; i++) {
     const a = st[i - 1].id, b = st[i].id;
     if (B.S[a] > 0 || A.S[a] > 0) push({ key: 'conv:' + b, a, b });
@@ -3562,14 +3573,15 @@ function changeTable(ch, w, B, A) {
       <td><div class="num tv">${esc(cell(vb))}</div>${sub(B)}</td><td><div class="num tv">${esc(cell(va))}</div>${sub(A)}</td>
       <td>${deltaHTML(delta(va, vb, mm.fmt, mm.better))}${mm.fmt === 'pct' ? rel(vb, va) : ''}</td></tr>`;
   }).join('');
-  return `<div class="small muted" style="margin:0 0 4px">${esc(t('ch.span', { a: w.bDays, b: w.aDays }))}${w.later ? ' · ' + esc(t('ch.untilNext')) : ''}</div>
+  return `<div class="small muted" style="margin:0 0 4px">${esc(t('ch.span', { a: w.bDays, b: w.aDays }))}</div>
     <div class="tscroll"><table class="ttable ctable"><thead><tr><th></th><th>${esc(t('ch.before'))}</th><th>${esc(t('ch.after'))}</th><th>${esc(t('ch.change'))}</th></tr></thead>
     <tbody>${body}</tbody></table></div>`;
 }
 const dayVals = (m, from, to) => { const o = []; for (let d = from; d <= to; d = addDays(d, 1)) o.push(m.calc(ctxFor(d, d, true)) || 0); return o; };
 /* what a change did to its target metric, and how sure we can be */
-function changeImpact(ch) {
-  const w = changeWindows(ch), m = MX[ch.metric] && changeMetricOk(MX[ch.metric]) ? MX[ch.metric] : null;
+function changeImpact(ch, key) {
+  if (key === undefined) key = chMetrics(ch)[0];
+  const w = changeWindows(ch), m = MX[key] && changeMetricOk(MX[key]) ? MX[key] : null;
   const B = w.bDays ? ctxFor(w.bFrom, w.bTo, true) : null, A = w.aDays ? ctxFor(w.aFrom, w.aEnd, true) : null;
   const I = { w, m, B, A, k: 'none' };
   if (!B || !B.n) { I.k = 'nobefore'; return I; }
@@ -3600,22 +3612,35 @@ function changeVerdict(I) {
   if (I.k === 'none') return t('ch.v.none');
   const p = { m: I.m.name(), b: impVal(I, I.vb), a: impVal(I, I.va), l: impLift(I), p: I.cmp ? pctTxt(I.k === 'worse' ? 1 - I.cmp.win : I.cmp.win) : '', d: I.w.aDays };
   if (I.k === 'wait') p.need = I.pr ? t('ch.v.needN', { s: baseName(I.pr) }) : '';
+  if (I.k === 'wait' && I.w.aDays >= 7 && I.enough && I.cmp) return t('ch.v.wait14', p);   // enough data, just no clear gap yet
   return t('ch.v.' + I.k, p);
 }
 const CH_ICON = { better: 'up', worse: 'down', flat: 'minus', wait: 'info', info: 'info', none: 'info', nobefore: 'info', noafter: 'info' };
+/* one status for a change with several metrics: any worse wins, then any better, then still watching */
+function changeOverall(Is) {
+  const ks = Is.map(I => I.k);
+  for (const k of ['worse', 'better', 'wait', 'flat', 'info']) if (ks.includes(k)) return k;
+  return ks[0] || 'none';
+}
+const kChip = k => ['better', 'worse', 'flat', 'wait'].includes(k) ? `<span class="tbadge ${k === 'better' ? 'sig' : k === 'worse' ? 'bad' : k === 'wait' ? 'small' : ''}">${esc(t('ch.k.' + k))}</span>` : '';
+function changeImpacts(ch) {
+  const ks = chMetrics(ch);
+  return ks.length ? ks.map(k => changeImpact(ch, k)) : [changeImpact(ch, null)];
+}
 function changeItem(ch) {
-  const I = changeImpact(ch);
-  const imp = I.m && I.vb != null && I.va != null ? `<div class="tl-imp"><span>${esc(I.m.name())}</span> <b class="num">${esc(impVal(I, I.vb))} → ${esc(impVal(I, I.va))}</b>${I.vb ? ` <span class="num ${I.k === 'better' ? 'up' : I.k === 'worse' ? 'down' : 'muted'}">${esc(impLift(I))}</span>` : ''}</div>` : '';
-  const chip = ['better', 'worse', 'flat', 'wait'].includes(I.k) ? `<span class="tbadge ${I.k === 'better' ? 'sig' : I.k === 'worse' ? 'bad' : I.k === 'wait' ? 'small' : ''}">${esc(t('ch.k.' + I.k))}</span>` : '';
+  const Is = changeImpacts(ch), k = changeOverall(Is), multi = Is.length > 1;
+  const imp = Is.filter(I => I.m && I.vb != null && I.va != null).map(I => `<div class="tl-imp"><span>${esc(I.m.name())}</span> <b class="num">${esc(impVal(I, I.vb))} → ${esc(impVal(I, I.va))}</b>${I.vb ? ` <span class="num ${I.k === 'better' ? 'up' : I.k === 'worse' ? 'down' : 'muted'}">${esc(impLift(I))}</span>` : ''}${multi ? ' ' + kChip(I.k) : ''}</div>`).join('');
+  const chip = multi ? '' : kChip(k);
   const res = ch.res ? `<span class="tbadge">${esc(t('ch.res.' + ch.res))}</span>` : '';
-  return `<div class="tl-it tap" role="button" tabindex="0" data-open="change:${esc(ch.id)}"><i class="tl-dot ${I.k}"></i>
+  const ovl = Is[0].w.others.length ? `<span class="tbadge">${esc(t('ch.ovl', { n: Is[0].w.others.length }))}</span>` : '';
+  return `<div class="tl-it tap" role="button" tabindex="0" data-open="change:${esc(ch.id)}"><i class="tl-dot ${k}"></i>
     <div class="tl-b"><div class="tl-top"><span>${esc(fmtDayLong(ch.date))}</span>${chTag(ch)}</div>
-      <div class="tl-n">${esc(ch.name)}</div>${imp}${chip || res ? `<div class="tl-chips">${chip}${res}</div>` : ''}</div>${chevSVG}</div>`;
+      <div class="tl-n">${esc(ch.name)}</div>${imp}${chip || res || ovl ? `<div class="tl-chips">${chip}${res}${ovl}</div>` : ''}</div>${chevSVG}</div>`;
 }
 /* which metric the change log chart shows: picked by the user, else the latest change's target, else the constraint */
 function changeChartKeys() {
   const ks = [];
-  for (const ch of DB.changes.slice().sort((a, b) => a.date < b.date ? 1 : -1)) if (MX[ch.metric] && changeMetricOk(MX[ch.metric]) && !ks.includes(ch.metric)) ks.push(ch.metric);
+  for (const ch of DB.changes.slice().sort((a, b) => a.date < b.date ? 1 : -1)) for (const k of chMetrics(ch)) if (!ks.includes(k)) ks.push(k);
   const lk = findLeak(); if (lk && MX[lk.key] && !ks.includes(lk.key)) ks.push(lk.key);
   for (const k of ['revenue', 'newCust']) if (!ks.includes(k)) ks.push(k);
   return ks.slice(0, 6);
@@ -3659,29 +3684,44 @@ function viewChanges() {
 function openChangeView(id) {
   const ch = (DB.changes || []).find(x => x.id === id);
   if (!ch) return;
-  const I = changeImpact(ch), w = I.w, m = I.m, both = I.B && I.A && I.B.n && I.A.n;
+  const Is = changeImpacts(ch), I0 = Is[0], w = I0.w, both = I0.B && I0.A && I0.B.n && I0.A.n;
+  const withM = Is.filter(I => I.m);
+  let cur = withM[0];
   const days = [];
-  if (m && both) for (let d = w.bFrom; d <= w.aEnd && days.length < 400; d = addDays(d, 1)) days.push(d);
+  if (cur && both) for (let d = w.bFrom; d <= w.aEnd && days.length < 400; d = addDays(d, 1)) days.push(d);
+  const ovl = w.others.length ? `<div class="xbanner">${icon('info', 2.6)}<div>${esc(t('ch.overlap', { n: w.others.map(x => `${x.name} (${fmtDay(x.date)})`).join('、') }))}</div></div>` : '';
   const body = `<div class="small muted tl-top">${esc(fmtDayLong(ch.date))}${chTag(ch)}</div>
     ${ch.note ? `<div class="xhyp"><span>${esc(t('ch.note'))}</span>${esc(ch.note)}</div>` : ''}
-    <div class="xbanner ${I.k}">${icon(CH_ICON[I.k], 2.6)}<div>${esc(changeVerdict(I))}</div></div>
-    ${days.length > 1 ? `<div class="gh">${esc(m.name())} · ${esc(t('ch.daily'))}</div><div class="card" style="padding-top:62px"><div data-chart></div>
+    ${Is.map(I => `<div class="xbanner ${I.k}">${icon(CH_ICON[I.k], 2.6)}<div>${esc(changeVerdict(I))}</div></div>`).join('')}
+    ${ovl}
+    ${days.length > 1 ? `<div class="gh" data-dh>${esc(cur.m.name())} · ${esc(t('ch.daily'))}</div>
+      ${withM.length > 1 ? `<div class="chips" style="margin-bottom:10px">${withM.map((I, i) => `<button class="chip${i ? '' : ' on'}" data-dm="${i}">${esc(I.m.name())}</button>`).join('')}</div>` : ''}
+      <div class="card" style="padding-top:62px"><div data-chart></div>
       <div class="small muted" style="margin-top:6px">${esc(t('ch.dailyF'))}</div></div>` : ''}
-    ${both ? `<div class="gh">${esc(t('ch.allSteps'))}</div><div class="card">${changeTable(ch, w, I.B, I.A)}</div>` : ''}
+    ${both ? `<div class="gh">${esc(t('ch.allSteps'))}</div><div class="card">${changeTable(ch, w, I0.B, I0.A)}</div>` : ''}
     <div class="gh">${esc(t('ch.resQ'))}</div><div class="xres">${['keep', 'revert'].map(r => `<button class="btn sec${ch.res === r ? ' on' : ''}" data-res="${r}">${esc(t('ch.res.' + r))}</button>`).join('')}</div>
     <div style="margin-top:12px"><button class="btn sec block" data-cedit>${esc(t('ch.edit'))}</button></div>
     <p class="gf" style="margin-top:16px">${esc(t('ch.foot'))}</p>`;
   const sh = openSheet({ title: ch.name, body, right: { label: t('done'), fn: api => api.close() } });
-  if (days.length > 1) {
-    const ci = days.indexOf(ch.date), cv = new Chart();
-    $('[data-chart]', sh.body).appendChild(cv.el);
+  let cv = null;
+  function drawDaily() {
+    const m = cur.m, ci = days.indexOf(ch.date);
+    if (!cv) { cv = new Chart(); $('[data-chart]', sh.body).appendChild(cv.el); }
     cv.set({ values: days.map(d => m.calc(ctxFor(d, d, true))), labels: days.map(d => fmtDay(d)), axis: days.map(d => fmtDay(d, { day: 'numeric' })),
       fmt: m.fmt, kind: m.additive ? 'bar' : 'line', color: colorOf(m.key), emptyText: t('mv.na'),
       marks: marksFor(days.map(d => ({ from: d, to: d }))),
-      bands: I.vb != null ? [{ i0: 0, i1: ci - 1, v: I.vb, n: t('ch.before') }, { i0: ci, i1: days.length - 1, v: I.va, n: t('ch.after') }] : [] });
+      bands: cur.vb != null ? [{ i0: 0, i1: ci - 1, v: cur.vb, n: t('ch.before') }, { i0: ci, i1: days.length - 1, v: cur.va, n: t('ch.after') }] : [] });
   }
+  if (days.length > 1) drawDaily();
   sh.body.addEventListener('click', e => {
     if (e.target.closest('[data-cedit]')) { sh.close(); openChange(ch.id); return; }
+    const dm = e.target.closest('[data-dm]');
+    if (dm) {
+      cur = withM[+dm.dataset.dm];
+      $$('[data-dm]', sh.body).forEach(b => b.classList.toggle('on', b === dm));
+      $('[data-dh]', sh.body).textContent = cur.m.name() + ' · ' + t('ch.daily');
+      drawDaily(); haptic(); return;
+    }
     const rb = e.target.closest('[data-res]');
     if (rb) {
       if (needInd()) return;
@@ -3698,18 +3738,22 @@ function openChange(id) {
   const c0 = DB.changes.find(x => x.id === id);
   const leak = !c0 && findLeak();   // a new change aims at the current constraint unless told otherwise
   const d = c0 ? { ...c0 } : { id: uid(), date: today(), name: '', note: '', metric: leak ? leak.key : '', type: '' };
+  let sel = chMetrics(d);
   const groups = ['funnel', 'acq', 'money', 'ret', 'custom', 'inputs'];
-  const opts = `<option value="">${esc(t('ch.none'))}</option>` + groups.map(g => {
-    const ms = METRICS.filter(m => m.group === g && changeMetricOk(m));
-    return ms.length ? `<optgroup label="${esc(t('g.' + g))}">${ms.map(m => `<option value="${esc(m.key)}" ${m.key === d.metric ? 'selected' : ''}>${esc(m.name())}</option>`).join('')}</optgroup>` : '';
+  const opts = () => `<option value="">${esc(t(sel.length ? 'ch.addM' : 'ch.pickM'))}</option>` + groups.map(g => {
+    const ms = METRICS.filter(m => m.group === g && changeMetricOk(m) && !sel.includes(m.key));
+    return ms.length ? `<optgroup label="${esc(t('g.' + g))}">${ms.map(m => `<option value="${esc(m.key)}">${esc(m.name())}</option>`).join('')}</optgroup>` : '';
   }).join('');
+  const selHTML = () => sel.map(k => `<button class="chip on" data-cmx="${esc(k)}" aria-label="${esc(t('ch.rmM', { m: MX[k].name() }))}">${esc(MX[k].name())}<span class="chx">×</span></button>`).join('');
   const sh = openSheet({
     title: c0 ? t('ch.edit') : t('ch.new'), small: true, left: { label: t('cancel') }, right: { label: t('save'), fn: api => save(api) },
     body: `<div class="list">
         <div class="row"><input class="inl" style="text-align:left" data-cn maxlength="80" placeholder="${esc(t('ch.namePh'))}" value="${esc(d.name)}" aria-label="${esc(t('ch.name'))}"></div>
         <label class="row"><span class="lbl">${esc(t('ch.date'))}</span><input class="inl" type="date" data-cd value="${esc(d.date)}"></label>
-        <div class="row"><span class="lbl">${esc(t('ch.metric'))}</span><select class="inl" data-cm>${opts}</select></div>
       </div>
+      <div class="gh">${esc(t('ch.metric'))}</div><div class="chips cms" style="flex-wrap:wrap">${selHTML()}</div>
+      <div class="list" style="margin-top:8px"><div class="row"><select class="inl" data-cm style="text-align:left;direction:ltr;width:100%">${opts()}</select></div></div>
+      <div class="gf">${esc(t('ch.metricF'))}</div>
       <div class="gh">${esc(t('ch.type'))}</div><div class="chips ctypes">${CH_TYPES.map(k => `<button class="chip${d.type === k ? ' on' : ''}" data-ct="${k}">${esc(t('ct.' + k))}</button>`).join('')}</div>
       <div class="gh">${esc(t('ch.note'))}</div><div class="list"><div class="row"><textarea class="inl" data-cx rows="3" maxlength="300" style="width:100%;text-align:left;resize:vertical;min-height:64px" placeholder="${esc(t('ch.notePh'))}">${esc(d.note)}</textarea></div></div>
       <div class="gf">${esc(t('ch.editF'))}</div>
@@ -3722,13 +3766,23 @@ function openChange(id) {
     d.type = d.type === b.dataset.ct ? '' : b.dataset.ct;
     $$('[data-ct]', sb).forEach(x => x.classList.toggle('on', x.dataset.ct === d.type)); haptic();
   });
+  const drawSel = () => { $('.cms', sb).innerHTML = selHTML(); $('[data-cm]', sb).innerHTML = opts(); };
+  $('[data-cm]', sb).addEventListener('change', e => {
+    const k = e.target.value; if (k && !sel.includes(k) && sel.length < 6) sel.push(k);
+    drawSel(); haptic();
+  });
+  $('.cms', sb).addEventListener('click', e => {
+    const b = e.target.closest('[data-cmx]'); if (!b) return;
+    sel = sel.filter(k => k !== b.dataset.cmx); drawSel(); haptic();
+  });
   function save(api) {
     d.name = $('[data-cn]', sb).value.trim();
     if (!d.name) { $('[data-cn]', sb).focus(); return; }
     d.date = /^\d{4}-\d{2}-\d{2}$/.test($('[data-cd]', sb).value) ? $('[data-cd]', sb).value : today();
-    d.metric = $('[data-cm]', sb).value; d.note = $('[data-cx]', sb).value.trim();
+    d.metric = sel[0] || ''; d.note = $('[data-cx]', sb).value.trim();   // `metric` keeps the first one for older pages
+    if (sel.length > 1) d.ms = sel.slice(); else delete d.ms;
     if (!d.type) delete d.type;
-    if (c0) { Object.assign(c0, d); if (!d.type) delete c0.type; } else DB.changes.push(d);
+    if (c0) { Object.assign(c0, d); if (!d.type) delete c0.type; if (!d.ms) delete c0.ms; } else DB.changes.push(d);
     commit(); api.close(); haptic(); render(); toast(t('e.saved'));
   }
   $('[data-del]', sb)?.addEventListener('click', async () => {
