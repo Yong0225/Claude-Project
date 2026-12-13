@@ -54,6 +54,15 @@ def main():
                 "duration": int(float(dur)) if dur not in ("NA", "") else None,
                 "date": parse_date(date),
             }
+    # Audio-only The Game episodes picked by podcast_transcribe.py select.
+    ppath = os.path.join(DATA, "podcast", "selected.json")
+    if os.path.exists(ppath):
+        for e in json.load(open(ppath, encoding="utf-8")):
+            seen.setdefault(e["id"], {
+                "id": e["id"], "title": e["title"], "channel": "The Game w/ Alex Hormozi",
+                "kind": "podcast", "duration": e["duration"], "date": e["date"],
+                "audio_url": e["audio_url"],
+            })
     manifest = list(seen.values())
     json.dump(manifest, open(os.path.join(DATA, "manifest.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=0)
