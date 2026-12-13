@@ -133,6 +133,7 @@
       <div class="seg" id="kind">
         <button data-v="all" aria-pressed="true">全部</button>
         <button data-v="own" aria-pressed="false">他的频道</button>
+        <button data-v="podcast" aria-pressed="false">播客</button>
         <button data-v="guest" aria-pressed="false">当嘉宾</button>
       </div>
     </div>
@@ -252,10 +253,18 @@ function render() {
     pool = rows.filter((r) => r.score >= best - RELEVANCE_WINDOW);
     state.weakOnly = false;
   }
-  const keep = pool.filter((r) =>
-    state.kind === "all" ? true : state.kind === "guest" ? r.kind === "guest" : r.kind !== "guest");
+  const KIND_FILTER = {
+    all: () => true,
+    own: (r) => r.kind === "youtube" || r.kind === "live",
+    podcast: (r) => r.kind === "podcast",
+    guest: (r) => r.kind === "guest",
+  };
+  const keep = pool.filter(KIND_FILTER[state.kind] || KIND_FILTER.all);
   if (!keep.length) {
-    $("status").textContent = `「${state.q}」：目前收录的视频里没有找到讲这个主题的片段。`;
+    const label = { own: "他的频道", podcast: "播客", guest: "当嘉宾" }[state.kind];
+    $("status").textContent = label && pool.length
+      ? `「${state.q}」：「${label}」里没有找到讲这个主题的片段，点「全部」看其他来源。`
+      : `「${state.q}」：目前收录的视频里没有找到讲这个主题的片段。`;
     $("results").innerHTML = "";
     return;
   }
