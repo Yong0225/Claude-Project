@@ -138,16 +138,22 @@ def load_model(name):
     return WhisperModel(name, device="cuda", compute_type="int8_float16")
 
 
-def run(data, model_name, embed_every):
+def run(data, model_name, embed_every, use_batch=True, shard=(0, 1)):
     pdir = os.path.join(data, "podcast")
     adir = os.path.join(pdir, "audio")
     tdir = os.path.join(data, "transcripts")
     os.makedirs(adir, exist_ok=True)
     eps = json.load(open(os.path.join(pdir, "selected.json"), encoding="utf-8"))
-    dup_path = os.path.join(pdir, "dups.json")
+    # Each shard (parallel worker) writes its own dups file; all of them count as known.
+    k, n = shard
+    dup_path = os.path.join(pdir, "dups.json" if k == 0 else f"dups-{k}.json")
     dups = json.load(open(dup_path, encoding="utf-8")) if os.path.exists(dup_path) else {}
+    known = set()
+    for f in glob.glob(os.path.join(pdir, "dups*.json")):
+        known |= set(json.load(open(f, encoding="utf-8")))
     todo = [e for e in sorted(eps, key=lambda e: e["date"], reverse=True)
-            if not os.path.exists(os.path.join(tdir, e["id"] + ".json")) and e["id"] not in dups]
+            if not os.path.exists(os.path.join(tdir, e["id"] + ".json")) and e["id"] not in known]
+    todo = todo[k::n]
     yt = youtube_index(tdir)
 
     def mark_dup(e, share, vid):
@@ -174,6 +180,10 @@ def run(data, model_name, embed_every):
 
     threading.Thread(target=downloader, daemon=True).start()
     model = load_model(model_name)
+    batched = None
+    if use_batch:
+        from faster_whisper import BatchedInferencePipeline
+        batched = BatchedInferencePipeline(model=model)
     here = os.path.dirname(os.path.abspath(__file__))
     embedding = threading.Event()
 
@@ -211,7 +221,10 @@ def run(data, model_name, embed_every):
                 print(f"{time.strftime('%H:%M')} dup  {e['date']} {e['title'][:55]} = {vid} ({share:.2f})",
                       flush=True)
                 continue
-            segs, info = model.transcribe(path, language="en", beam_size=1, vad_filter=True)
+            if batched:  # ~1.6x faster; segments are VAD pieces of up to 30 s
+                segs, info = batched.transcribe(path, language="en", beam_size=1, batch_size=8)
+            else:
+                segs, info = model.transcribe(path, language="en", beam_size=1, vad_filter=True)
             lines = [[round(s.start, 1), s.text.strip()] for s in segs if s.text.strip()]
         except Exception as ex:
             print(f"   transcribe failed {e['id']}: {ex}", flush=True)
@@ -223,8 +236,10 @@ def run(data, model_name, embed_every):
             print(f"{time.strftime('%H:%M')} dup* {e['date']} {e['title'][:55]} = {vid} ({share:.2f})", flush=True)
             continue
         if lines:
-            with open(os.path.join(tdir, e["id"] + ".json"), "w", encoding="utf-8") as f:
+            out = os.path.join(tdir, e["id"] + ".json")
+            with open(out + ".tmp", "w", encoding="utf-8") as f:  # atomic: an upload may be reading
                 json.dump(lines, f, ensure_ascii=False)
+            os.replace(out + ".tmp", out)
         os.remove(path)
         done += 1
         audio_done += e["duration"]
@@ -236,7 +251,8 @@ def run(data, model_name, embed_every):
             embed_now()
     while embedding.is_set():
         time.sleep(5)
-    subprocess.run([sys.executable, os.path.join(here, "embed_upload.py"), "--data", data])
+    if embed_every:  # only the uploading worker (shard 0) embeds, so uploads never overlap
+        subprocess.run([sys.executable, os.path.join(here, "embed_upload.py"), "--data", data])
     print("ALL DONE", flush=True)
 
 
@@ -246,11 +262,17 @@ def main():
     ap.add_argument("--data", default=DEFAULT_DATA)
     ap.add_argument("--model", default="large-v3-turbo")
     ap.add_argument("--embed-every", type=int, default=10)
+    ap.add_argument("--no-batch", action="store_true", help="slower, finer segment timestamps")
+    ap.add_argument("--shard", default="0/1",
+                    help="k/n: this worker takes every n-th episode starting at k. Run extra "
+                         "workers with --embed-every 0 so only shard 0 uploads. The audio "
+                         "preprocessing is single-threaded CPU work, so two workers keep the GPU busy.")
     args = ap.parse_args()
     if args.step == "select":
         select(args.data)
     else:
-        run(args.data, args.model, args.embed_every)
+        k, n = (int(x) for x in args.shard.split("/"))
+        run(args.data, args.model, args.embed_every if k == 0 else 0, not args.no_batch, (k, n))
 
 
 if __name__ == "__main__":
