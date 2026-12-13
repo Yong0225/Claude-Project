@@ -99,6 +99,36 @@ def select(data):
     print(f"{len(eps)} episodes in feed, {len(keep)} not on YouTube ({hours:.0f} h)")
 
 
+def shingles(lines, n=6):
+    w = re.sub(r"[^a-z0-9 ]", " ", " ".join(t for _, t in lines).lower()).split()
+    return {hash(" ".join(w[i:i + n])) for i in range(max(len(w) - n, 0))}  # ints: less memory
+
+
+def youtube_index(tdir):
+    """6-word shingles of every non-podcast transcript, to spot re-uploaded YouTube audio."""
+    idx = {}
+    for f in glob.glob(os.path.join(tdir, "*.json")):
+        vid = os.path.basename(f)[:-5]
+        if vid.startswith(("tg-", "_")):
+            continue
+        idx[vid] = shingles(json.load(open(f, encoding="utf-8")))
+    return idx
+
+
+def best_overlap(lines, idx):
+    """Share of this transcript's shingles found in the closest YouTube transcript."""
+    p = shingles(lines)
+    if not p:
+        return 0.0, None
+    return max(((len(p & s) / len(p), vid) for vid, s in idx.items()), default=(0.0, None))
+
+
+# Most recent episodes are the audio of a YouTube video under another title
+# (e.g. Ep 1020 "Your Worst Employee..." = "15 Brutal Business Lessons"). A sample of
+# a few minutes sharing this much text with a YouTube transcript is the same recording.
+DUP_SHARE = 0.35
+
+
 def load_model(name):
     base = os.path.join(sys.prefix, "Lib", "site-packages", "nvidia")
     for d in glob.glob(os.path.join(base, "*", "bin")):
@@ -114,8 +144,15 @@ def run(data, model_name, embed_every):
     tdir = os.path.join(data, "transcripts")
     os.makedirs(adir, exist_ok=True)
     eps = json.load(open(os.path.join(pdir, "selected.json"), encoding="utf-8"))
+    dup_path = os.path.join(pdir, "dups.json")
+    dups = json.load(open(dup_path, encoding="utf-8")) if os.path.exists(dup_path) else {}
     todo = [e for e in sorted(eps, key=lambda e: e["date"], reverse=True)
-            if not os.path.exists(os.path.join(tdir, e["id"] + ".json"))]
+            if not os.path.exists(os.path.join(tdir, e["id"] + ".json")) and e["id"] not in dups]
+    yt = youtube_index(tdir)
+
+    def mark_dup(e, share, vid):
+        dups[e["id"]] = {"youtube": vid, "share": round(share, 2), "title": e["title"]}
+        json.dump(dups, open(dup_path, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     total_h = sum(e["duration"] for e in todo) / 3600
     print(f"{len(todo)} episodes to transcribe ({total_h:.0f} h of audio)", flush=True)
 
@@ -163,10 +200,27 @@ def run(data, model_name, embed_every):
             continue
         t = time.time()
         try:
+            # Quick probe: 3 minutes from the middle of the episode.
+            mid = max(e["duration"] / 2 - 90, 0)
+            segs, _ = model.transcribe(path, language="en", beam_size=1,
+                                       clip_timestamps=[mid, mid + 180])
+            share, vid = best_overlap([[s.start, s.text] for s in segs], yt)
+            if share >= DUP_SHARE:
+                mark_dup(e, share, vid)
+                os.remove(path)
+                print(f"{time.strftime('%H:%M')} dup  {e['date']} {e['title'][:55]} = {vid} ({share:.2f})",
+                      flush=True)
+                continue
             segs, info = model.transcribe(path, language="en", beam_size=1, vad_filter=True)
             lines = [[round(s.start, 1), s.text.strip()] for s in segs if s.text.strip()]
         except Exception as ex:
             print(f"   transcribe failed {e['id']}: {ex}", flush=True)
+            continue
+        share, vid = best_overlap(lines, yt)
+        if share >= DUP_SHARE:
+            mark_dup(e, share, vid)
+            os.remove(path)
+            print(f"{time.strftime('%H:%M')} dup* {e['date']} {e['title'][:55]} = {vid} ({share:.2f})", flush=True)
             continue
         if lines:
             with open(os.path.join(tdir, e["id"] + ".json"), "w", encoding="utf-8") as f:
