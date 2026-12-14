@@ -1245,7 +1245,7 @@ function cleanItems(list, cats) {
   return out;
 }
 const DEFAULT_STAGES = ['leads', 'contacted', 'opened', 'replied', 'meeting', 'proposal', 'won'];
-const DATA_FV = 12;   // data format version; the server refuses pushes from pages that write an older one (3: positive replies, 4: referrals, 5: negative replies, 6: industries, 7: named cost items, 8: named revenue items, 9: change log, units sold, contract value sold, 10: % paid up front per new-client payment, 11: A/B test hypothesis / metric / status, change types, 12: several metrics per change)
+const DATA_FV = 13;   // data format version; the server refuses pushes from pages that write an older one (3: positive replies, 4: referrals, 5: negative replies, 6: industries, 7: named cost items, 8: named revenue items, 9: change log, units sold, contract value sold, 10: % paid up front per new-client payment, 11: A/B test hypothesis / metric / status, change types, 12: several metrics per change, 13: industries merged into one business)
 /* positive ("pos"), referral ("ref": "talk to our manager") and negative ("neg") replies are logged as
    parts of the "replied" stage; whatever is left over is unclassified */
 const POS = 'pos', REF = 'ref', NEG = 'neg', SPLIT = [POS, REF, NEG];
@@ -1311,7 +1311,7 @@ function normalize(d, isWs) {
   const settings = { ...base.settings, ...(d.settings || {}) };
   settings.ind = String(settings.ind || '').slice(0, 40);
   if (isWs) settings.lang = settings.theme = null;   // per device: kept on ROOT only
-  return {
+  const out = {
     v: 1, fv: DATA_FV,
     ...(isWs ? { c: +d.c || 0 } : { ws }),
     settings,
@@ -1343,9 +1343,97 @@ function normalize(d, isWs) {
       fmt: ['num', 'money', 'pct', 'ratio'].includes(c.fmt) ? c.fmt : 'num', better: c.better === 'down' ? 'down' : 'up'
     }))
   };
+  return isWs ? out : unify(out);
+}
+/* Industries were folded into one business (format 13). A document that still has industries ("ws": from before,
+   from a backup, or from a device that hasn't updated yet) is merged here, the same way on every device, so two
+   devices merging the same data get the same records and sync never adds anything twice:
+   - funnel stages: the union, in funnel order; entries of the same day (and A/B version) are added together,
+     with units and contract value sold spelled out first wherever "missing = same as clients won / new-client revenue"
+     would otherwise change meaning; a record that changed gets a stamp just above everything it came from
+   - custom metrics, A/B tests, goals and changes are pooled (one goal per metric and period, one change per name and day)
+   - client counts before the first entry are added up
+   - each industry is then tombstoned (del.w), so a sync can't bring it back */
+function unify(d) {
+  const ids = Object.keys(d.ws || {});
+  if (!ids.length) return d;
+  const tomb = d.del.w || (d.del.w = {});
+  const W = ids.map(id => ({ id, w: d.ws[id], since: tomb[id] || -1 })).sort((a, b) => (a.w.c || 0) - (b.w.c || 0));
+  const L = [{ id: 'main', w: d, since: -1 }, ...W];
+  const fresh = (x, r) => (r.u || 0) > x.since;   // after a merge, only what an industry gained since then is new
+  const sig = r => JSON.stringify({ ...r, u: 0 });
+  const bump = (list, ...from) => Math.max(0, ...list.map(x => x || 0), ...from) + 1;
+  // stages
+  const stages = [];
+  for (const { w } of L) w.stages.forEach((st, i) => {
+    if (stages.some(x => x.id === st.id)) return;
+    const at = i ? stages.findIndex(x => x.id === w.stages[i - 1].id) : -1;
+    stages.splice(at + 1, 0, { ...st });
+  });
+  // entries
+  const wsKeys = new Set(W.flatMap(x => x.w.entries.filter(e => fresh(x, e)).map(entryKey)));
+  // a stage an industry didn't have counts as passed straight through: its number is the stage before it
+  // (so clients won in an industry without a later "paid" stage still count as won)
+  const spell = (w, e) => { const won = w.stages[w.stages.length - 1].id, has = new Set(w.stages.map(x => x.id));
+    const v = { ...e.v, ...(!('units' in e.v) && e.v[won] ? { units: e.v[won] } : {}), ...(!('sold' in e.v) && e.v.revNew ? { sold: e.v.revNew } : {}) };
+    stages.forEach((st, i) => { if (i && !has.has(st.id) && has.has(stages[i - 1].id) && v[stages[i - 1].id] && !v[st.id]) { v[st.id] = v[stages[i - 1].id]; has.add(st.id); } });
+    return { ...e, v }; };
+  const sameStages = w => w.stages.length === stages.length && w.stages.every((x, i) => x.id === stages[i].id);
+  const old = new Map(d.entries.map(e => [entryKey(e), e])), m = new Map();
+  for (const x of L) {
+    const lastDiff = !sameStages(x.w);
+    for (const e0 of x.w.entries) {
+      if (!fresh(x, e0)) continue;
+      const k = entryKey(e0), e = x.w === d && !lastDiff && !wsKeys.has(k) ? e0 : spell(x.w, e0), p = m.get(k);
+      if (!p) { m.set(k, { ...e, v: { ...e.v }, ...(e.ci ? { ci: e.ci.map(i => ({ ...i })) } : {}), ...(e.ri ? { ri: e.ri.map(i => ({ ...i })) } : {}), _u: [e.u] }); continue; }
+      for (const f in e.v) p.v[f] = round2((p.v[f] || 0) + e.v[f]);
+      if (e.note) p.note = [p.note, e.note].filter(Boolean).join(' · ');
+      if (e.ci) p.ci = [...(p.ci || []), ...e.ci.map(i => ({ ...i }))];
+      if (e.ri) p.ri = [...(p.ri || []), ...e.ri.map(i => ({ ...i }))];
+      p._u.push(e.u);
+    }
+  }
+  d.entries = [...m.values()].map(r => { const us = r._u; delete r._u; const o = old.get(entryKey(r)); r.u = o && sig(o) === sig(r) ? o.u : bump(us); return r; }).sort(byEntry);
+  // custom metrics (a new industry copied them with the same id), tests, goals, changes
+  const pool = (key, same, edit) => {
+    for (const x of W) for (const r of x.w[key] || []) {
+      if (!fresh(x, r) || d[key].some(o => o.id === r.id)) continue;
+      const o = same && d[key].find(o => same(o, r));
+      if (!o) d[key].push({ ...r });
+      else if (edit && edit(o, r)) o.u = bump([o.u, r.u]);
+    }
+  };
+  if (!d.changes) d.changes = [];
+  pool('custom', (a, b) => a.a === b.a && a.b === b.b && a.fmt === b.fmt && a.name === b.name);
+  pool('tests');
+  pool('goals', (a, b) => a.metric === b.metric && a.period === b.period);
+  pool('changes', (a, b) => a.date === b.date && a.name.trim().toLowerCase() === b.name.trim().toLowerCase(),
+    (a, b) => { const ms = [...new Set([...(a.ms || (a.metric ? [a.metric] : [])), ...(b.ms || (b.metric ? [b.metric] : []))])]; if (ms.length <= (a.ms || (a.metric ? [a.metric] : [])).length) return false; a.ms = ms.slice(0, 6); a.metric = ms[0]; return true; });
+  // stages, names, settings
+  if (JSON.stringify(stages) !== JSON.stringify(d.stages)) { d.stages = stages; d.su = bump(L.map(x => x.w.su)); }
+  const names = Object.assign({}, ...L.slice().reverse().map(x => x.w.names || {}));
+  if (JSON.stringify(names) !== JSON.stringify(d.names)) { d.names = names; d.nu = bump(L.map(x => x.w.nu)); }
+  const sc = L.reduce((a, x) => a + (x.since < 0 ? +x.w.settings.startCust || 0 : 0), 0);
+  if (sc !== (+d.settings.startCust || 0) || d.settings.ind) { d.settings = { ...d.settings, startCust: sc, ind: '' }; d.setu = bump(L.map(x => x.w.setu)); }
+  // stamped now, not at the industry's last change: an old tombstone would be dropped as expired, and a page that
+  // hasn't updated yet would then keep the industry next to the merged data
+  const now = Date.now();
+  for (const x of W) tomb[x.id] = Math.max(tomb[x.id] || 0, wsTime(x.w), now);
+  d.ws = {};
+  return d;
 }
 function load() {
-  try { const raw = localStorage.getItem(LSKEY); if (raw) ROOT = normalize(JSON.parse(raw)); } catch (e) { }
+  try {
+    const raw = localStorage.getItem(LSKEY);
+    if (raw) {
+      const j = JSON.parse(raw);
+      // keep a copy of the data as it was before industries were merged (once)
+      const hadWs = j && j.ws && Object.keys(j.ws).length;
+      if (hadWs && !localStorage.getItem(LSKEY + '.beforeMerge')) localStorage.setItem(LSKEY + '.beforeMerge', raw);
+      ROOT = normalize(j);
+      if (hadWs) localStorage.setItem(LSKEY, JSON.stringify(ROOT));   // store the merged copy
+    }
+  } catch (e) { }
   try { ACT = localStorage.getItem(INDKEY) || 'main'; } catch (e) { }
   setRoot(ROOT);
   snapshot();
@@ -3825,7 +3913,6 @@ function openChange(id) {
 function viewSettings() {
   if (DB.all) return `<h1 class="lt">${esc(t('s.title'))}</h1><p class="sub">&nbsp;</p>
   <div style="max-width:680px">
-    ${industrySettingsHTML()}
     <div class="rise" style="--i:0"><div class="gh">${esc(t('s.general'))}</div><div class="list">
       <div class="row"><span class="lbl">${esc(t('s.lang'))}</span><span style="flex:1"></span><div data-mount="seg:lang"></div></div>
       <div class="row"><span class="lbl">${esc(t('s.theme'))}</span><span style="flex:1"></span><div data-mount="seg:theme"></div></div>
@@ -3847,7 +3934,6 @@ function viewSettings() {
   const curs = ['$', 'RM', 'S$', '¥', '€', '£', 'A$', 'NT$', 'HK$', '₩', '฿', '₱', 'Rp', '₹'];
   return `<h1 class="lt">${esc(t('s.title'))}</h1><p class="sub">&nbsp;</p>
   <div style="max-width:680px">
-    ${industrySettingsHTML()}
     <div class="rise" style="--i:0"><div class="gh">${esc(t('s.general'))}</div><div class="list">
       <div class="row"><span class="lbl">${esc(t('s.biz'))}</span><input class="inl" data-set="biz" value="${esc(st.biz)}" placeholder="${esc(t('s.bizPh'))}" maxlength="60"></div>
       <div class="row"><span class="lbl">${esc(t('s.lang'))}</span><span style="flex:1"></span><div data-mount="seg:lang"></div></div>
@@ -4399,7 +4485,6 @@ function importJSON() {
       let d;
       try { d = normalize(JSON.parse(rd.result)); }
       catch (e) { toast(t('s.bad')); return; }
-      if (!Object.keys(d.ws).length) { d.ws = ROOT.ws; d.del.w = { ...(ROOT.del.w || {}) }; }   // a backup from before industries keeps them
       const was = ACT;
       setRoot(d);
       if (ACT !== was) snapshot();   // the industry on screen isn't in the backup: don't stamp one industry against another
@@ -4610,7 +4695,8 @@ const Sync = {
   absorb(remote, version) {
     const merged = mergeDB(ROOT, remote);
     this.st.version = version;
-    if (syncSig(merged) !== syncSig(normalize(remote))) { this.st.dirty = true; this.gen++; }
+    const hadWs = remote && remote.ws && Object.keys(remote.ws).length;   // the cloud still has industries: upload the merged copy
+    if (hadWs || syncSig(merged) !== syncSig(normalize(remote))) { this.st.dirty = true; this.gen++; }
     else this.st.dirty = false;
     if (syncSig(merged) !== syncSig(ROOT)) {
       setRoot(merged); snapshot(); save(); rebuildMetrics();
