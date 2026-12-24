@@ -398,7 +398,6 @@ svg{display:block}
 .chg-hero .nm{width:100%;font-size:12px;color:var(--text2)}
 .chg-hero b{font-size:20px;font-weight:600}
 .chg-rel{font-size:12px;color:var(--text2);margin-left:4px}
-.ttable tr.tgt td:first-child div{font-weight:600}
 .ttable .tv{white-space:nowrap}
 .ctable td,.ctable th{padding-left:5px;padding-right:5px}
 .ctable td:first-child{min-width:0;font-size:14px}
@@ -735,8 +734,8 @@ const I18N = {
     'md.cashPct':'How much of what you sold you collected up front, across all deals. Hormozi: the more cash you collect now, the more you can spend to get the next client.',
     'md.units':'How many units you sold. Equals clients won unless you log units sold.',
     'ch.new':'Log a change','ch.edit':'Edit change','ch.date':'Date changed','ch.name':'What changed','ch.namePh':'e.g. new opener that compliments their photos',
-    'ch.metric':'Metrics it should move','ch.addM':'+ Add another metric','ch.pickM':'+ Pick a metric','ch.rmM':'Remove {m}',
-    'ch.metricF':'Pick every number you expect this change to move. Each one gets its own verdict.',
+    'ch.metric':'Metrics it should move','ch.addM':'Change metrics','ch.pickM':'Pick metrics','ch.pickT':'Metrics ({n} picked)','ch.pickMax':'Up to {n} metrics per change','ch.picked':'Before vs after','ch.rmM':'Remove {m}',
+    'ch.metricF':'Tick every number you expect this change to move, all in one go. Each gets its own verdict, and only these are shown.',
     'ch.ovl':'Overlaps {n}','ch.overlap':'Other changes fall in the same days: {n}. Their effects mix together, so these numbers can’t tell you which change did it.','ch.none':'Not set','ch.note':'Details','ch.notePh':'Optional: old version vs new version',
     'ch.delete':'Delete change','ch.delQ':'Delete this change? Your logged numbers stay as they are.','ch.deleted':'Change deleted',
     'ch.empty.h':'Change one thing, see what it did',
@@ -792,7 +791,7 @@ const I18N = {
     'ch.v.leadDown':'Looking worse: {m} went from {b} to {a} ({l}), {p} sure. About {left} more to confirm it.',
     'ch.v.noisy':'{m} jumps around too much from day to day: spotting a 30% change would take about {need} on each side, so Pulse won’t call it. Counts and rates (new clients, close rate) show a change much sooner. So far {b} → {a} ({l}).',
     'ch.nOf':'{n} {s}','ch.nDays':'{n} days',
-    'ch.v.info':'{m} went from {b} to {a} ({l}). This metric doesn’t get a confidence check, so read it with the other steps.',
+    'ch.v.info':'{m} went from {b} to {a} ({l}). This metric doesn’t get a confidence check, so take it as a rough signal.',
     'ch.v.none':'No target metric set. Every step is compared below; edit the change to pick the metrics it should move.',
     'ch.editF':'Log one change at a time and the day it started. Pulse compares the days before with the days after, and marks the change on your charts.',
     'log.qvHint':'Logged under this variant only: A/B test numbers stay in the A/B test and never change your funnel or totals.',
@@ -1045,8 +1044,8 @@ const I18N = {
     'md.cashPct':'卖出去的钱有多少是马上收到的。Hormozi：现在收到的现金越多，你就越有本钱去拿下一个客户。',
     'md.units':'卖出了多少件。没有填卖出件数时，就等于成交数。',
     'ch.new':'记录一个改动','ch.edit':'编辑改动','ch.date':'哪天改的','ch.name':'改了什么','ch.namePh':'例如：开场白改成先夸他们的照片',
-    'ch.metric':'想改善的指标（可选多个）','ch.addM':'+ 再加一个指标','ch.pickM':'+ 选择指标','ch.rmM':'移除 {m}',
-    'ch.metricF':'这个改动可能影响的指标都选上，每个指标会分开判断。',
+    'ch.metric':'想改善的指标（可选多个）','ch.addM':'增减指标','ch.pickM':'选择指标','ch.pickT':'选择指标（已选 {n}）','ch.pickMax':'一个改动最多选 {n} 个指标','ch.picked':'前后对比','ch.rmM':'移除 {m}',
+    'ch.metricF':'可能影响的指标一次勾选完。每个指标分开判断，结果只显示选了的指标。',
     'ch.ovl':'与 {n} 个改动重叠','ch.overlap':'同一段时间还有其他改动：{n}。它们的效果会混在一起，这些数字分不清是哪一个改动带来的。','ch.none':'不指定','ch.note':'细节','ch.notePh':'选填：旧版本和新版本分别是什么',
     'ch.delete':'删除这个改动','ch.delQ':'删除这个改动？已记录的数据不受影响。','ch.deleted':'已删除改动',
     'ch.empty.h':'改一个细节，看它带来什么',
@@ -1102,7 +1101,7 @@ const I18N = {
     'ch.v.leadDown':'看起来变差：{m} 从 {b} 变成 {a}（{l}），有 {p} 的把握。再约 {left}，就能确认。',
     'ch.v.noisy':'{m} 每天起伏太大：前后各要约 {need}的数字才看得出 30% 的变化，所以不下结论。新客户数、成交率这类次数和比率会快很多。目前 {b} → {a}（{l}）。',
     'ch.nOf':'{n} 个{s}','ch.nDays':'{n} 天',
-    'ch.v.info':'{m} 从 {b} 变成 {a}（{l}）。这个指标不做把握度判断，请配合下面每一步一起看。',
+    'ch.v.info':'{m} 从 {b} 变成 {a}（{l}）。这个指标不做把握度判断，只能当参考。',
     'ch.v.none':'没有设定目标指标，下面列出每一步的前后对比。编辑这个改动可以选它应该影响的指标（可选多个）。',
     'ch.editF':'一次记一个改动，以及开始的日期。Pulse 会比较改之前和改之后的天数，并在图表上标出这个改动。',
     'log.qvHint':'只记在这个版本下：A/B 测试的数字只在 A/B 测试里比较，不会算进漏斗和总数。',
@@ -1245,7 +1244,8 @@ function cleanItems(list, cats) {
   return out;
 }
 const DEFAULT_STAGES = ['leads', 'contacted', 'opened', 'replied', 'meeting', 'proposal', 'won'];
-const DATA_FV = 13;   // data format version; the server refuses pushes from pages that write an older one (3: positive replies, 4: referrals, 5: negative replies, 6: industries, 7: named cost items, 8: named revenue items, 9: change log, units sold, contract value sold, 10: % paid up front per new-client payment, 11: A/B test hypothesis / metric / status, change types, 12: several metrics per change, 13: industries merged into one business)
+const CH_MS = 20;   // most metrics one change can aim at
+const DATA_FV = 14;   // data format version; the server refuses pushes from pages that write an older one (3: positive replies, 4: referrals, 5: negative replies, 6: industries, 7: named cost items, 8: named revenue items, 9: change log, units sold, contract value sold, 10: % paid up front per new-client payment, 11: A/B test hypothesis / metric / status, change types, 12: several metrics per change, 13: industries merged into one business, 14: up to 20 metrics per change)
 /* positive ("pos"), referral ("ref": "talk to our manager") and negative ("neg") replies are logged as
    parts of the "replied" stage; whatever is left over is unclassified */
 const POS = 'pos', REF = 'ref', NEG = 'neg', SPLIT = [POS, REF, NEG];
@@ -1331,7 +1331,7 @@ function normalize(d, isWs) {
     changes: (d.changes || []).filter(x => x && x.id && isDay(x.date)).map(x => ({
       id: String(x.id), date: x.date, name: String(x.name || '').slice(0, 80), note: String(x.note || '').slice(0, 300),
       metric: x.metric ? String(x.metric) : '', u: +x.u || 0,
-      ...(Array.isArray(x.ms) && x.ms.length ? { ms: [...new Set(x.ms.map(String))].slice(0, 6) } : {}),
+      ...(Array.isArray(x.ms) && x.ms.length ? { ms: [...new Set(x.ms.map(String))].slice(0, CH_MS) } : {}),
       ...(x.type ? { type: String(x.type).slice(0, 20) } : {}), ...(x.res === 'keep' || x.res === 'revert' ? { res: x.res } : {})
     })),
     goals: (d.goals || []).filter(g => g && g.metric).map(g => ({
@@ -1408,7 +1408,7 @@ function unify(d) {
   pool('tests');
   pool('goals', (a, b) => a.metric === b.metric && a.period === b.period);
   pool('changes', (a, b) => a.date === b.date && a.name.trim().toLowerCase() === b.name.trim().toLowerCase(),
-    (a, b) => { const ms = [...new Set([...(a.ms || (a.metric ? [a.metric] : [])), ...(b.ms || (b.metric ? [b.metric] : []))])]; if (ms.length <= (a.ms || (a.metric ? [a.metric] : [])).length) return false; a.ms = ms.slice(0, 6); a.metric = ms[0]; return true; });
+    (a, b) => { const ms = [...new Set([...(a.ms || (a.metric ? [a.metric] : [])), ...(b.ms || (b.metric ? [b.metric] : []))])]; if (ms.length <= (a.ms || (a.metric ? [a.metric] : [])).length) return false; a.ms = ms.slice(0, CH_MS); a.metric = ms[0]; return true; });
   // stages, names, settings
   if (JSON.stringify(stages) !== JSON.stringify(d.stages)) { d.stages = stages; d.su = bump(L.map(x => x.w.su)); }
   const names = Object.assign({}, ...L.slice().reverse().map(x => x.w.names || {}));
@@ -3636,7 +3636,8 @@ const chMetrics = ch => (ch.ms && ch.ms.length ? ch.ms : ch.metric ? [ch.metric]
 function changeRows(ch, B, A) {
   const st = DB.stages, rows = [], seen = new Set();
   const push = r => { if (!seen.has(r.key) && MX[r.key]) { seen.add(r.key); rows.push(r); } };
-  for (const k of chMetrics(ch)) push({ key: k, tgt: true, ...(propOf(k) || {}) });
+  const picked = chMetrics(ch);   // only what the user picked; every step when nothing is picked
+  if (picked.length) { for (const k of picked) push({ key: k, ...(propOf(k) || {}) }); return rows; }
   for (let i = 1; i < st.length; i++) {
     const a = st[i - 1].id, b = st[i].id;
     if (B.S[a] > 0 || A.S[a] > 0) push({ key: 'conv:' + b, a, b });
@@ -3661,7 +3662,7 @@ function changeTable(ch, w, B, A) {
     }
     const sub = c => r.a ? `<div class="tsub num">${fmtNum(c.S[r.b])} / ${fmtNum(c.S[r.a])}</div>` : '';
     const cell = v => fmtVal(v, mm.additive && mm.fmt !== 'money' ? 'num1' : mm.fmt);   // per-day units go in the label so numbers stay on one line
-    return `<tr class="${r.tgt ? 'tgt' : ''}"><td><div>${esc(mm.name())}${mm.additive ? `<span class="tsub"> ${esc(t('ch.perDay'))}</span>` : ''}</div>${badge}</td>
+    return `<tr><td><div>${esc(mm.name())}${mm.additive ? `<span class="tsub"> ${esc(t('ch.perDay'))}</span>` : ''}</div>${badge}</td>
       <td><div class="num tv">${esc(cell(vb))}</div>${sub(B)}</td><td><div class="num tv">${esc(cell(va))}</div>${sub(A)}</td>
       <td>${deltaHTML(delta(va, vb, mm.fmt, mm.better))}${mm.fmt === 'pct' ? rel(vb, va) : ''}</td></tr>`;
   }).join('');
@@ -3727,7 +3728,7 @@ function changeVerdict(I) {
   if (I.k === 'none') return t('ch.v.none');
   const p = { m: I.m.name(), b: impVal(I, I.vb), a: impVal(I, I.va), l: impLift(I), p: I.cmp ? pctTxt(I.k === 'worse' ? 1 - I.cmp.win : I.cmp.win) : '', d: I.w.aDays };
   const u = n => t(I.days ? 'ch.nDays' : 'ch.nOf', { n: fmtNum(n), s: I.unit });
-  Object.assign(p, { na: u(I.na), nb: u(I.nb), need: u(I.need), left: u(I.left) });
+  if (I.na != null) Object.assign(p, { na: u(I.na), nb: u(I.nb), need: u(I.need), left: u(I.left) });
   if (I.k === 'wait') return t(I.lead ? 'ch.v.lead' + (I.lead === 'up' ? 'Up' : 'Down') : 'ch.v.wait', p);
   return t('ch.v.' + I.k, p);
 }
@@ -3753,13 +3754,14 @@ function changeItem(ch) {
     <div class="tl-b"><div class="tl-top"><span>${esc(fmtDayLong(ch.date))}</span>${chTag(ch)}</div>
       <div class="tl-n">${esc(ch.name)}</div>${imp}${chip || res || ovl ? `<div class="tl-chips">${chip}${res}${ovl}</div>` : ''}</div>${chevSVG}</div>`;
 }
-/* which metric the change log chart shows: picked by the user, else the latest change's target, else the constraint */
+/* metrics offered on the change log chart: the ones picked in the changes, newest change first; the constraint, revenue and new clients when none is */
 function changeChartKeys() {
   const ks = [];
   for (const ch of DB.changes.slice().sort((a, b) => a.date < b.date ? 1 : -1)) for (const k of chMetrics(ch)) if (!ks.includes(k)) ks.push(k);
-  const lk = findLeak(); if (lk && MX[lk.key] && !ks.includes(lk.key)) ks.push(lk.key);
+  if (ks.length) return ks;
+  const lk = findLeak(); if (lk && MX[lk.key]) ks.push(lk.key);
   for (const k of ['revenue', 'newCust']) if (!ks.includes(k)) ks.push(k);
-  return ks.slice(0, 6);
+  return ks;
 }
 const changeChartKey = () => { const ks = changeChartKeys(); return ks.includes(UI.chm) ? UI.chm : ks[0]; };
 /* chart markers for the changes that fall in each bucket */
@@ -3814,7 +3816,7 @@ function openChangeView(id) {
       ${withM.length > 1 ? `<div class="chips" style="margin-bottom:10px">${withM.map((I, i) => `<button class="chip${i ? '' : ' on'}" data-dm="${i}">${esc(I.m.name())}</button>`).join('')}</div>` : ''}
       <div class="card" style="padding-top:62px"><div data-chart></div>
       <div class="small muted" style="margin-top:6px">${esc(t('ch.dailyF'))}</div></div>` : ''}
-    ${both ? `<div class="gh">${esc(t('ch.allSteps'))}</div><div class="card">${changeTable(ch, w, I0.B, I0.A)}</div>` : ''}
+    ${both ? `<div class="gh">${esc(t(withM.length ? 'ch.picked' : 'ch.allSteps'))}</div><div class="card">${changeTable(ch, w, I0.B, I0.A)}</div>` : ''}
     <div class="gh">${esc(t('ch.resQ'))}</div><div class="xres">${['keep', 'revert'].map(r => `<button class="btn sec${ch.res === r ? ' on' : ''}" data-res="${r}">${esc(t('ch.res.' + r))}</button>`).join('')}</div>
     <div style="margin-top:12px"><button class="btn sec block" data-cedit>${esc(t('ch.edit'))}</button></div>
     <p class="gf" style="margin-top:16px">${esc(t('ch.foot'))}</p>`;
@@ -3848,6 +3850,28 @@ function openChangeView(id) {
     }
   });
 }
+/* tick as many metrics as wanted in one go; every tap is passed on at once, so closing the sheet any way keeps it */
+function pickMetrics(cur, onChange) {
+  const on = new Set(cur), groups = ['funnel', 'acq', 'money', 'ret', 'custom', 'inputs'];
+  const ttl = () => t('ch.pickT', { n: on.size });
+  const sh = openSheet({
+    title: ttl(), small: true, right: { label: t('done'), fn: api => api.close() },
+    body: groups.map(g => {
+      const ms = METRICS.filter(m => m.group === g && changeMetricOk(m));
+      return ms.length ? `<div class="gh">${esc(t('g.' + g))}</div><div class="chips" style="flex-wrap:wrap">${ms.map(m => `<button class="chip${on.has(m.key) ? ' on' : ''}" aria-pressed="${on.has(m.key)}" data-pm="${esc(m.key)}">${esc(m.name())}</button>`).join('')}</div>` : '';
+    }).join('')
+  });
+  sh.body.addEventListener('click', e => {
+    const b = e.target.closest('[data-pm]'); if (!b) return;
+    const k = b.dataset.pm;
+    if (on.has(k)) on.delete(k);
+    else if (on.size >= CH_MS) { toast(t('ch.pickMax', { n: CH_MS })); return; }
+    else on.add(k);
+    b.classList.toggle('on', on.has(k)); b.setAttribute('aria-pressed', on.has(k));
+    $('.sh h3', sh.el).textContent = ttl(); haptic();
+    onChange(groups.flatMap(g => METRICS.filter(m => m.group === g && on.has(m.key)).map(m => m.key)));   // in the order shown here
+  });
+}
 function openChange(id) {
   if (needInd()) return;
   if (!DB.changes) DB.changes = [];
@@ -3855,11 +3879,7 @@ function openChange(id) {
   const leak = !c0 && findLeak();   // a new change aims at the current constraint unless told otherwise
   const d = c0 ? { ...c0 } : { id: uid(), date: today(), name: '', note: '', metric: leak ? leak.key : '', type: '' };
   let sel = chMetrics(d);
-  const groups = ['funnel', 'acq', 'money', 'ret', 'custom', 'inputs'];
-  const opts = () => `<option value="">${esc(t(sel.length ? 'ch.addM' : 'ch.pickM'))}</option>` + groups.map(g => {
-    const ms = METRICS.filter(m => m.group === g && changeMetricOk(m) && !sel.includes(m.key));
-    return ms.length ? `<optgroup label="${esc(t('g.' + g))}">${ms.map(m => `<option value="${esc(m.key)}">${esc(m.name())}</option>`).join('')}</optgroup>` : '';
-  }).join('');
+  const pickLbl = () => t(sel.length ? 'ch.addM' : 'ch.pickM');
   const selHTML = () => sel.map(k => `<button class="chip on" data-cmx="${esc(k)}" aria-label="${esc(t('ch.rmM', { m: MX[k].name() }))}">${esc(MX[k].name())}<span class="chx">×</span></button>`).join('');
   const sh = openSheet({
     title: c0 ? t('ch.edit') : t('ch.new'), small: true, left: { label: t('cancel') }, right: { label: t('save'), fn: api => save(api) },
@@ -3868,7 +3888,7 @@ function openChange(id) {
         <label class="row"><span class="lbl">${esc(t('ch.date'))}</span><input class="inl" type="date" data-cd value="${esc(d.date)}"></label>
       </div>
       <div class="gh">${esc(t('ch.metric'))}</div><div class="chips cms" style="flex-wrap:wrap">${selHTML()}</div>
-      <div class="list" style="margin-top:8px"><div class="row"><select class="inl" data-cm style="text-align:left;direction:ltr;width:100%">${opts()}</select></div></div>
+      <div class="list" style="margin-top:8px"><button class="row" data-cm><div class="bd"><div class="t1" style="color:var(--blue)" data-cml>${esc(pickLbl())}</div></div>${chevSVG}</button></div>
       <div class="gf">${esc(t('ch.metricF'))}</div>
       <div class="gh">${esc(t('ch.type'))}</div><div class="chips ctypes">${CH_TYPES.map(k => `<button class="chip${d.type === k ? ' on' : ''}" data-ct="${k}">${esc(t('ct.' + k))}</button>`).join('')}</div>
       <div class="gh">${esc(t('ch.note'))}</div><div class="list"><div class="row"><textarea class="inl" data-cx rows="3" maxlength="300" style="width:100%;text-align:left;resize:vertical;min-height:64px" placeholder="${esc(t('ch.notePh'))}">${esc(d.note)}</textarea></div></div>
@@ -3882,11 +3902,8 @@ function openChange(id) {
     d.type = d.type === b.dataset.ct ? '' : b.dataset.ct;
     $$('[data-ct]', sb).forEach(x => x.classList.toggle('on', x.dataset.ct === d.type)); haptic();
   });
-  const drawSel = () => { $('.cms', sb).innerHTML = selHTML(); $('[data-cm]', sb).innerHTML = opts(); };
-  $('[data-cm]', sb).addEventListener('change', e => {
-    const k = e.target.value; if (k && !sel.includes(k) && sel.length < 6) sel.push(k);
-    drawSel(); haptic();
-  });
+  const drawSel = () => { $('.cms', sb).innerHTML = selHTML(); $('[data-cml]', sb).textContent = pickLbl(); };
+  $('[data-cm]', sb).addEventListener('click', () => pickMetrics(sel, ks => { sel = ks; drawSel(); }));
   $('.cms', sb).addEventListener('click', e => {
     const b = e.target.closest('[data-cmx]'); if (!b) return;
     sel = sel.filter(k => k !== b.dataset.cmx); drawSel(); haptic();
