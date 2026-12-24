@@ -445,6 +445,33 @@ button.row:active,.row.tap:active{background:var(--fill2);transition:none}
 /* today counter */
 .today-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .today-head .lab{flex:1;text-align:center;font-weight:600;font-size:16px}
+.datepick{border:0;background:none;color:inherit;font:inherit;padding:4px 6px;margin:0;border-radius:10px;cursor:pointer;min-width:0;transition:background-color .2s,transform .15s var(--ease)}
+.datepick:active{transform:scale(.97);background:var(--fill2)}
+.datepick .car{display:inline-grid;vertical-align:-2px;margin-left:5px;color:var(--blue)}
+.datepick .car svg{width:14px;height:14px}
+.today-head .datepick{flex:1;min-height:36px;background:var(--fill2)}
+.today-head .datepick .lab{font-size:16px;font-weight:600}
+.periodnav .datepick{display:block;text-align:left;overflow:hidden}
+.periodnav .datepick .lab,.periodnav .datepick .cmp{display:block}
+.periodnav .datepick .lab span{display:inline-block}
+.periodnav .datepick:disabled{cursor:default}.periodnav .datepick:disabled .car{display:none}
+.cal-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.cal-h .datepick{flex:1;min-height:36px;font-size:17px;font-weight:600;letter-spacing:-.02em}
+.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;row-gap:2px}
+.cal-g .wd{font-size:12px;font-weight:600;color:var(--text3);padding:4px 0}
+.cal-g button,.cal-m button{position:relative;border:0;background:none;color:var(--text);font:inherit;cursor:pointer;font-variant-numeric:tabular-nums}
+.cal-g button{width:44px;max-width:100%;height:44px;border-radius:50%;font-size:17px}
+.cal-g button.has::after{content:"";position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--green)}
+.cal-g button.now,.cal-m button.now{color:var(--blue);font-weight:700}
+.cal-g button:active,.cal-m button:active{background:var(--fill)}
+.cal-g button.on,.cal-m button.on{background:var(--blue);color:#fff;font-weight:700}
+.cal-g button.on.has::after{background:#fff}
+.cal-g button.wk:not(.on){background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.cal-g button:disabled,.cal-m button:disabled{opacity:.28;pointer-events:none}
+.cal-m{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cal-m.q{grid-template-columns:repeat(2,1fr)}
+.cal-m button{min-height:52px;border-radius:14px;font-size:16px;background:var(--fill2)}
+.cal-n{margin:10px 0 0;text-align:center;font-size:12px;color:var(--text2)}
 .ctr{display:flex;align-items:center;gap:12px;padding:10px 0}
 .ctr+.ctr{box-shadow:0 -.5px 0 var(--sep)}
 .ctr .nm{flex:1;min-width:0;font-size:16px}
@@ -591,7 +618,7 @@ const I18N = {
     'nav.overview':'Overview','nav.log':'Log','nav.metrics':'Metrics','nav.goals':'Goals','nav.settings':'Settings',
     'period.day':'Day','period.week':'Week','period.month':'Month','period.quarter':'Quarter','period.year':'Year','period.all':'All',
     'period.vs':'vs {x}','period.vsToDate':'vs same days of {x}','period.allTime':'All time','period.thisWeek':'This week','period.lastWeek':'Last week',
-    'save':'Save','cancel':'Cancel','done':'Done','add':'Add','undo':'Undo','today':'Today','yesterday':'Yesterday','confirm':'Confirm','delete':'Delete',
+    'save':'Save','cancel':'Cancel','done':'Done','add':'Add','undo':'Undo','today':'Today','yesterday':'Yesterday','cal.day':'Go to a day','cal.week':'Go to a week','cal.other':'Go to a period','cal.prev':'Earlier','cal.next':'Later','cal.months':'Choose a month','cal.dot':'Dot = numbers logged that day','confirm':'Confirm','delete':'Delete',
 
     'stage.leads':'Leads','stage.contacted':'Contacted','stage.opened':'Opened','stage.replied':'Replied','stage.meeting':'Meetings','stage.proposal':'Offers','stage.won':'Won',
     'f.revNew':'New-client revenue','f.revRec':'Recurring revenue','f.mkt':'Marketing & ads','f.sales':'Sales & tools',
@@ -901,7 +928,7 @@ const I18N = {
     'nav.overview':'概览','nav.log':'记录','nav.metrics':'指标','nav.goals':'目标','nav.settings':'设置',
     'period.day':'日','period.week':'周','period.month':'月','period.quarter':'季','period.year':'年','period.all':'全部',
     'period.vs':'对比 {x}','period.vsToDate':'对比 {x} 同期','period.allTime':'全部时间','period.thisWeek':'本周','period.lastWeek':'上周',
-    'save':'保存','cancel':'取消','done':'完成','add':'添加','undo':'撤销','today':'今天','yesterday':'昨天','confirm':'确认','delete':'删除',
+    'save':'保存','cancel':'取消','done':'完成','add':'添加','undo':'撤销','today':'今天','yesterday':'昨天','cal.day':'选日期','cal.week':'选一周','cal.other':'选时间','cal.prev':'往前','cal.next':'往后','cal.months':'选月份','cal.dot':'有小点 = 那天有记录','confirm':'确认','delete':'删除',
 
     'stage.leads':'新线索','stage.contacted':'已触达','stage.opened':'已打开','stage.replied':'已回复','stage.meeting':'会议 / 通话','stage.proposal':'已出 Offer','stage.won':'成交',
     'f.revNew':'新客户收入','f.revRec':'续费 / 老客户收入','f.mkt':'营销与广告','f.sales':'销售与工具',
@@ -1642,6 +1669,16 @@ function periodRange(type, offset = 0) {
     from = firstDate() || td; to = lastDate() && lastDate() > td ? lastDate() : td;
   }
   return { type, offset, from, to };
+}
+/* the offset periodRange() needs to land on the period that holds this date */
+function periodOffset(type, date) {
+  const a = parseD(today()), b = parseD(date), mon = d => { const x = new Date(d); x.setDate(d.getDate() - (d.getDay() + 6) % 7); return ymd(x); };
+  if (type === 'day') return daysBetween(today(), date);
+  if (type === 'week') return Math.round(daysBetween(mon(a), mon(b)) / 7);
+  const months = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth();
+  if (type === 'month') return months;
+  if (type === 'quarter') return (b.getFullYear() - a.getFullYear()) * 4 + Math.floor(b.getMonth() / 3) - Math.floor(a.getMonth() / 3);
+  return type === 'year' ? b.getFullYear() - a.getFullYear() : 0;
 }
 function periodLabel(r) {
   const f = parseD(r.from);
@@ -2489,7 +2526,7 @@ function haptic() {
 /* ---- icons (SF-Symbols-like strokes) ---- */
 const ICON = {
   plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
-  chevL: '<path d="M15 5l-7 7 7 7"/>', chevR: '<path d="M9 5l7 7-7 7"/>',
+  chevD: '<path d="M5 9l7 7 7-7"/>', chevL: '<path d="M15 5l-7 7 7 7"/>', chevR: '<path d="M9 5l7 7-7 7"/>',
   up: '<path d="M12 19V5M6 11l6-6 6 6"/>', down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
   overview: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
   log: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
@@ -2808,6 +2845,55 @@ function openSheet({ title = '', titleHTML, left, right, body = '', onMount, onC
   onMount && onMount(sb, api);
   return api;
 }
+/* jump straight to a day, week, month, quarter or year instead of stepping there one by one.
+   One tap picks and closes. `has` = the days that get a dot; onPick receives a date inside the period */
+function openCalendar({ value, type = 'day', has = new Set(), onPick }) {
+  const td = today(), dayMode = type === 'day' || type === 'week', first = firstDate() || td;
+  let y = +value.slice(0, 4), m = +value.slice(5, 7) - 1, months = !dayMode;
+  const monday = d => addDays(d, -((parseD(d).getDay() + 6) % 7)), vw = type === 'week' ? monday(value) : '';
+  const head = (label, tap, noNext) => `<div class="cal-h"><button type="button" class="chev" data-cal="-1" aria-label="${esc(t('cal.prev'))}">${icon('chevL', 2.4)}</button>
+    <button type="button" class="datepick" data-cal="title" ${tap ? `aria-label="${esc(label + ' · ' + t('cal.months'))}"` : 'disabled'}>${esc(label)}${tap ? `<span class="car">${icon('chevD', 2.6)}</span>` : ''}</button>
+    <button type="button" class="chev" data-cal="1" aria-label="${esc(t('cal.next'))}" ${noNext ? 'disabled' : ''}>${icon('chevR', 2.4)}</button></div>`;
+  const cell = (d, label, on) => `<button type="button" data-cd1="${d}" class="${on ? 'on' : ''}${periodOffset(dayMode ? 'month' : type, d) === 0 ? ' now' : ''}" ${d > td ? 'disabled' : ''}>${esc(label)}</button>`;
+  const yl = v => LANG === 'zh' ? `${v}年` : String(v);
+  const html = () => {
+    if (type === 'year') {
+      const from = Math.min(+first.slice(0, 4), +value.slice(0, 4)); let o = '';
+      for (let v = +td.slice(0, 4); v >= from; v--) o += cell(`${v}-01-01`, yl(v), v === +value.slice(0, 4));
+      return `<div class="cal-m">${o}</div>`;
+    }
+    if (type === 'quarter') return head(yl(y), false, y >= +td.slice(0, 4)) + `<div class="cal-m q">${[0, 1, 2, 3].map(q => { const d = `${y}-${pad(q * 3 + 1)}-01`; return cell(d, 'Q' + (q + 1), periodOffset(type, d) === periodOffset(type, value)); }).join('')}</div>`;
+    if (months) return head(yl(y), false, y >= +td.slice(0, 4)) + `<div class="cal-m">${Array.from({ length: 12 }, (_, i) => {
+      const d = `${y}-${pad(i + 1)}-01`; return cell(d, fmtMonth(d), d.slice(0, 7) === (dayMode ? `${+value.slice(0, 4)}-${value.slice(5, 7)}` : value.slice(0, 7))); }).join('')}</div>`;
+    const m1 = `${y}-${pad(m + 1)}-01`, s = monday(m1);
+    let g = '';
+    for (let i = 0; i < 7; i++) g += `<span class="wd" aria-hidden="true">${esc(parseD(addDays(s, i)).toLocaleDateString(loc(), { weekday: 'narrow' }))}</span>`;
+    for (let i = 0; i < 42; i++) {            // always six rows, so the sheet never changes height
+      const d = addDays(s, i);
+      if (d.slice(0, 7) !== m1.slice(0, 7)) { g += '<span style="height:44px"></span>'; continue; }
+      g += `<button type="button" data-cd1="${d}" class="${d === value && type === 'day' ? 'on' : ''}${has.has(d) ? ' has' : ''}${d === td ? ' now' : ''}${vw && monday(d) === vw ? ' wk' : ''}" ${d > td ? 'disabled' : ''} aria-label="${esc(fmtDayLong(d))}">${+d.slice(8)}</button>`;
+    }
+    return head(fmtMonth(m1, true), true, m1.slice(0, 7) >= td.slice(0, 7)) + `<div class="cal-g">${g}</div>${has.size ? `<p class="cal-n">${esc(t('cal.dot'))}</p>` : ''}`;
+  };
+  const pick = (d, api) => { haptic(); api.close(); onPick(d); };
+  openSheet({ title: t(type === 'day' || type === 'week' ? 'cal.' + type : 'cal.other'), small: true, left: { label: t('cancel') }, right: { label: t('today'), fn: api => pick(td, api) },
+    body: `<div data-calbox>${html()}</div>`,
+    onMount: (sb, api) => {
+      const box = sb.querySelector('[data-calbox]'), draw = () => { box.innerHTML = html(); };
+      box.addEventListener('click', e => {
+        const c = e.target.closest('[data-cd1]'), n = e.target.closest('[data-cal]');
+        if (c) {
+          if (dayMode && months) { y = +c.dataset.cd1.slice(0, 4); m = +c.dataset.cd1.slice(5, 7) - 1; months = false; haptic(); draw(); return; }
+          pick(c.dataset.cd1, api); return;
+        }
+        if (!n) return;
+        if (n.dataset.cal === 'title') months = true;
+        else if (months) y += +n.dataset.cal;
+        else { const d = new Date(y, m + +n.dataset.cal, 1); y = d.getFullYear(); m = d.getMonth(); }
+        haptic(); draw();
+      });
+    } });
+}
 function confirmSheet(msg, okLabel, danger = true) {
   return new Promise(res => {
     let done = false;
@@ -3077,11 +3163,13 @@ function periodBar() {
     const seg = Segmented(PERIODS.map(p => ({ value: p, label: t('period.' + p) })), UI.period, v => { UI.period = v; UI.offset = 0; saveUI(); render(); }, { full: true });
     const nav = document.createElement('div'); nav.className = 'periodnav';
     nav.innerHTML = `<button class="chev" data-pn="-1" aria-label="Previous">${icon('chevL', 2.4)}</button>
-      <div style="min-width:0;overflow:hidden"><div class="lab"></div><div class="cmp"></div></div><div class="sp"></div>
+      <button type="button" class="datepick" data-pk><span class="lab"><span></span><span class="car">${icon('chevD', 2.6)}</span></span><span class="cmp"></span></button><div class="sp"></div>
       <button class="chev" data-pn="1" aria-label="Next">${icon('chevR', 2.4)}</button>`;
-    nav.addEventListener('click', e => { const b = e.target.closest('[data-pn]'); if (b) shiftPeriod(+b.dataset.pn); });
+    nav.addEventListener('click', e => { const b = e.target.closest('[data-pn]'); if (b) shiftPeriod(+b.dataset.pn);
+      if (e.target.closest('[data-pk]') && UI.period !== 'all') openCalendar({ type: UI.period, value: UI.offset ? curRange().from : today(), has: new Set(mainEntries().map(x => x.date)),
+        onPick: d => { const o = Math.min(0, periodOffset(UI.period, d)), dir = Math.sign(o - UI.offset); UI.offset = o; render(false, dir); } }); });
     el.append(seg.el, nav);
-    PB = { el, seg, lab: nav.querySelector('.lab'), cmp: nav.querySelector('.cmp'), prev: nav.querySelector('[data-pn="-1"]'), next: nav.querySelector('[data-pn="1"]'), text: '', sp: new Spring(0) };
+    PB = { el, seg, lab: nav.querySelector('.lab > span'), pick: nav.querySelector('[data-pk]'), cmp: nav.querySelector('.cmp'), prev: nav.querySelector('[data-pn="-1"]'), next: nav.querySelector('[data-pn="1"]'), text: '', sp: new Spring(0) };
     PB.sp.onUpdate = x => { PB.lab.style.transform = `translateX(${x}px)`; PB.lab.style.opacity = clamp(1 - Math.abs(x) / 40, 0, 1); };
   }
   return PB;
@@ -3097,6 +3185,7 @@ function updatePeriodBar(dir = 0) {
   pb.cmp.textContent = p ? vsLabel(p) : `${fmtDay(r.from, { month: 'short', day: 'numeric', year: 'numeric' })} – ${fmtDay(r.to, { month: 'short', day: 'numeric', year: 'numeric' })}`;
   const all = UI.period === 'all';
   pb.prev.classList.toggle('hide', all); pb.next.classList.toggle('hide', all);
+  pb.pick.disabled = all;
   pb.next.disabled = UI.offset >= 0;
 }
 function shiftPeriod(d) {
@@ -3310,7 +3399,7 @@ function viewLog() {
       <div class="srow" style="margin-bottom:2px"><b style="font-size:17px;letter-spacing:-.02em">${esc(t('log.quick'))}</b></div>
       <div class="small muted" style="margin-bottom:12px">${esc(t('log.quickSub'))}</div>
       ${hzOn() ? `<div class="r100mini" data-r100wrap="log">${r100Inner(r100State(), true)}</div>` : ''}
-      <div class="today-head"><button class="chev" data-qd="-1" aria-label="Previous day">${icon('chevL', 2.4)}</button><div class="lab" id="qlab">${esc(fmtDayLong(q))}</div>
+      <div class="today-head"><button class="chev" data-qd="-1" aria-label="Previous day">${icon('chevL', 2.4)}</button><button type="button" class="datepick" data-qcal aria-label="${esc(fmtDayLong(q) + ' · ' + t('cal.day'))}"><span class="lab" id="qlab">${esc(fmtDayLong(q))}</span><span class="car">${icon('chevD', 2.6)}</span></button>
         <button class="chev" data-qd="1" aria-label="Next day" ${q >= today() ? 'disabled' : ''}>${icon('chevR', 2.4)}</button></div>
       ${vchips}
       ${rows}
@@ -5018,6 +5107,10 @@ document.addEventListener('click', async e => {
   }
   const qp = el.closest('[data-qvpick]');
   if (qp) { UI.qv = qp.dataset.qvpick; saveUI(); haptic(); render(); return; }
+  if (el.closest('[data-qcal]')) {
+    openCalendar({ value: UI.quick, has: new Set(DB.entries.filter(x => (x.t || '') === curQv()).map(x => x.date)), onPick: d => { UI.quick = d; render(); } });
+    return;
+  }
   const qd = el.closest('[data-qd]');
   if (qd) { const d = addDays(UI.quick, +qd.dataset.qd); UI.quick = d > today() ? today() : d; render(); return; }
   const sm = el.closest('[data-smove]');
