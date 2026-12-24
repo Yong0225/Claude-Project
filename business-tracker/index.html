@@ -397,14 +397,14 @@ svg{display:block}
 .chg-hero{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:var(--fill2)}
 .chg-hero .nm{width:100%;font-size:12px;color:var(--text2)}
 .chg-hero b{font-size:20px;font-weight:600}
-.chg-rel{font-size:12px;color:var(--text2);margin-left:4px}
 .ttable .tv{white-space:nowrap}
 .ctable td,.ctable th{padding-left:5px;padding-right:5px}
 .ctable td:first-child{min-width:0;font-size:14px}
 .ctable .tv{font-size:15px}
+.ttable tr.pr td{border-top:0;padding-top:0;text-align:left}
+.ttable tr:has(+tr.pr) td{border-bottom:0;padding-bottom:4px}
 .ctable td:last-child,.ctable th:last-child{padding-right:0}
 .ctable td:last-child .d{white-space:nowrap}
-.ctable td:last-child .chg-rel{display:block;margin:3px 0 0}
 .fn-split{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--text2);margin-top:6px}
 .fn-split span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .fn-split span>i{width:8px;height:8px;border-radius:50%}
@@ -742,8 +742,8 @@ const I18N = {
     'ch.empty.p':'Log the day you change a detail, like your opener, your offer or a follow-up step. Pulse compares the days before with the days after, step by step, so you know whether it fixed your constraint.',
     'ch.before':'Before','ch.after':'After','ch.change':'Change','ch.target':'Target','ch.span':'{a} days before vs {b} days after',
     'ch.noAfter':'Nothing logged since this change yet.','ch.noBefore':'Nothing logged before this change, so there is nothing to compare with.',
-    'ch.better':'Better · 95% confidence','ch.worse':'Worse · 95% confidence','ch.tie':'No clear change yet','ch.perDay':'/ day',
-    'ch.foot':'After = from the change to today (up to 90 days). Before = the same number of days right before it (at least 7). Logging a newer change never shortens an older one; when two changes share days, Pulse flags the overlap. A verdict waits for enough volume, not enough days: a rate needs enough of its base number (e.g. reached) on each side, a count needs enough counted (new clients, leads), and money needs enough days of numbers. Enough means enough to spot a 30% change, or less when the gap is big. A/B test numbers are left out.',
+    'ch.pUp':'{p} chance it’s better','ch.pDown':'{p} chance it’s worse','ch.perDay':'/ day',
+    'ch.foot':'After = from the change to today (up to 90 days). Before = the same number of days right before it (at least 7). Logging a newer change never shortens an older one; when two changes share days, Pulse flags the overlap. A verdict waits for enough volume, not enough days: a rate needs enough of its base number (e.g. reached) on each side, a count needs enough counted (new clients, leads), and money needs enough days of numbers. Enough means enough to spot a 30% change, or less when the gap is big. The percentages are worked out from your own counts and move with every entry; 95% is only the bar a change has to clear to be called. A/B test numbers are left out.',
     'hz.changes':'Fix the constraint one change at a time. Log it, then watch the step it should move.',
     'kp.shared':'The cards and their order are the same in every industry.',
     'tv.new':'New test','tv.edit':'Edit test','tv.name':'Name','tv.namePh':'e.g. Email opener',
@@ -754,7 +754,7 @@ const I18N = {
     'tv.empty.h':'Find out what actually works',
     'tv.empty.p':'Run it like an experiment: write a hypothesis, pick the one rate it should move, then log numbers under each version. Pulse shows each version’s chance to beat the control, how many more numbers you need, and when to call a winner.',
     'tv.noData':'Nothing logged for this test in this period yet. In Log, pick a variant, then tap +.',
-    'tv.count':'{s}','tv.sig':'{v} wins · 95% confidence','tv.tie':'No clear winner yet','tv.small':'Too few to tell',
+    'tv.count':'{s}','tv.best':'{v}: {p} chance it’s the best','tv.tie':'Level so far','tv.small':'Too few to tell',
     'tv.foot':'Each test is measured from its start date on its own primary metric. A/B test numbers are a sandbox: they never count in your funnel, totals or goals.',
     'tv.variant':'Test variant','tv.none':'No variant','tv.gone':'Deleted variant',
     'tv.ctlPh':'What you do now',
@@ -786,10 +786,10 @@ const I18N = {
     'ch.v.better':'It worked: {m} went from {b} to {a} ({l}). {p} sure it isn’t luck.',
     'ch.v.worse':'It made things worse: {m} went from {b} to {a} ({l}). {p} sure it’s real. Think about rolling it back.',
     'ch.v.flat':'Enough data now ({nb} before, {na} after) and no clear change: {m} went from {b} to {a} ({l}). If it moved it at all, it was by less than 30%.',
-    'ch.v.wait':'Watching: not enough data yet. Spotting a 30% change takes about {need} on each side; so far {nb} before and {na} after. {m}: {b} → {a} ({l}).',
+    'ch.v.wait':'Watching: not enough data yet. Spotting a 30% change takes about {need} on each side; so far {nb} before and {na} after. {m}: {b} → {a} ({l}), {pt} right now.',
     'ch.v.leadUp':'Looking good: {m} went from {b} to {a} ({l}), {p} sure. About {left} more to confirm it.',
     'ch.v.leadDown':'Looking worse: {m} went from {b} to {a} ({l}), {p} sure. About {left} more to confirm it.',
-    'ch.v.noisy':'{m} jumps around too much from day to day: spotting a 30% change would take about {need} on each side, so Pulse won’t call it. Counts and rates (new clients, close rate) show a change much sooner. So far {b} → {a} ({l}).',
+    'ch.v.noisy':'{m} jumps around too much from day to day: spotting a 30% change would take about {need} on each side, so Pulse won’t call it. Counts and rates (new clients, close rate) show a change much sooner. So far {b} → {a} ({l}), {pt}.',
     'ch.nOf':'{n} {s}','ch.nDays':'{n} days',
     'ch.v.info':'{m} went from {b} to {a} ({l}). This metric doesn’t get a confidence check, so take it as a rough signal.',
     'ch.v.none':'No target metric set. Every step is compared below; edit the change to pick the metrics it should move.',
@@ -895,7 +895,7 @@ const I18N = {
     'c.new':'New metric','c.edit':'Edit metric','c.name':'Name','c.namePh':'e.g. Revenue per meeting','c.num':'Numerator','c.den':'Denominator',
     'c.fmt':'Format','c.better':'Better when','c.higher':'Higher','c.lower':'Lower','c.delete':'Delete metric',
     'fmt.num':'Number','fmt.money':'Money','fmt.pct':'Percent','fmt.ratio':'Ratio ×',
-    'u.mo':'mo','u.pt':'pt'
+    'u.mo':'mo'
   },
   zh: {
     'nav.overview':'概览','nav.log':'记录','nav.metrics':'指标','nav.goals':'目标','nav.settings':'设置',
@@ -1052,8 +1052,8 @@ const I18N = {
     'ch.empty.p':'每次改了流程里的一个细节（开场白、offer、跟进的某一步），就记下哪天改了什么。Pulse 会一步一步比较改之前和改之后，你就知道有没有解决掉 constraint。',
     'ch.before':'改之前','ch.after':'改之后','ch.change':'变化','ch.target':'目标','ch.span':'改之前 {a} 天 vs 改之后 {b} 天',
     'ch.noAfter':'改动之后还没有记录。','ch.noBefore':'改动之前没有记录，没有东西可以比较。',
-    'ch.better':'明显变好 · 95% 置信','ch.worse':'明显变差 · 95% 置信','ch.tie':'还看不出差别','ch.perDay':'/ 天',
-    'ch.foot':'改之后 = 从改动那天到今天（最多 90 天）。改之前 = 改动前紧挨着的同样天数（至少 7 天）。之后再记新改动，不会把旧改动的时间切短；两个改动的时间重叠时，会标出“重叠”提醒你。下结论看的是数据量，不是天数：比率看前后各有多少基数（例如已触达），数量看数到多少个（新客户、leads），金额看有几天的数字。量够看出 30% 的变化才下结论，差距很大时需要的量更少。A/B 测试的数字不计入。',
+    'ch.pUp':'变好概率 {p}','ch.pDown':'变差概率 {p}','ch.perDay':'/ 天',
+    'ch.foot':'改之后 = 从改动那天到今天（最多 90 天）。改之前 = 改动前紧挨着的同样天数（至少 7 天）。之后再记新改动，不会把旧改动的时间切短；两个改动的时间重叠时，会标出“重叠”提醒你。下结论看的是数据量，不是天数：比率看前后各有多少基数（例如已触达），数量看数到多少个（新客户、leads），金额看有几天的数字。量够看出 30% 的变化才下结论，差距很大时需要的量更少。概率是用你前后的实际数字算出来的，每记一笔都会变；95% 只是下结论的门槛。A/B 测试的数字不计入。',
     'hz.changes':'一次只改一个地方来解决 constraint。记下来，再看它该推动的那一步有没有变。',
     'kp.shared':'六个格子和顺序在所有行业都一样。',
     'tv.new':'新建测试','tv.edit':'编辑测试','tv.name':'名称','tv.namePh':'例如：开场白',
@@ -1064,7 +1064,7 @@ const I18N = {
     'tv.empty.h':'找出真正有效的做法',
     'tv.empty.p':'像做实验一样测：先写假设，选一个它应该提高的比率，然后在每个版本下记数字。Pulse 会显示每个版本胜过对照的概率、还需要多少数据，以及什么时候可以宣布赢家。',
     'tv.noData':'这段时间还没有这个测试的数据。去「记录」选择版本，再点 +。',
-    'tv.count':'{s}','tv.sig':'{v} 胜出 · 95% 置信','tv.tie':'差距还不显著','tv.small':'样本太少',
+    'tv.count':'{s}','tv.best':'{v} 最好的概率 {p}','tv.tie':'目前一样','tv.small':'样本太少',
     'tv.foot':'每个测试从开始日期算起，用它自己的主要指标比较。A/B 测试的数字是沙盒：不会计入漏斗、总数或目标。',
     'tv.variant':'测试版本','tv.none':'不分版本','tv.gone':'已删除的版本',
     'tv.ctlPh':'现在的做法',
@@ -1096,10 +1096,10 @@ const I18N = {
     'ch.v.better':'有效：{m} 从 {b} 变成 {a}（{l}），有 {p} 的把握不是运气。',
     'ch.v.worse':'变差了：{m} 从 {b} 变成 {a}（{l}），有 {p} 的把握是真的变差。考虑撤回。',
     'ch.v.flat':'数据量已经够了（改之前 {nb}，改之后 {na}），没有明显变化：{m} 从 {b} 到 {a}（{l}）。就算有影响，也小于 30%。',
-    'ch.v.wait':'观察中：数据量还不够。前后各要约 {need}，才看得出 30% 的变化；目前改之前 {nb}，改之后 {na}。{m}：{b} → {a}（{l}）。',
+    'ch.v.wait':'观察中：数据量还不够。前后各要约 {need}，才看得出 30% 的变化；目前改之前 {nb}，改之后 {na}。{m}：{b} → {a}（{l}），目前{pt}。',
     'ch.v.leadUp':'看起来有效：{m} 从 {b} 变成 {a}（{l}），有 {p} 的把握。再约 {left}，就能确认。',
     'ch.v.leadDown':'看起来变差：{m} 从 {b} 变成 {a}（{l}），有 {p} 的把握。再约 {left}，就能确认。',
-    'ch.v.noisy':'{m} 每天起伏太大：前后各要约 {need}的数字才看得出 30% 的变化，所以不下结论。新客户数、成交率这类次数和比率会快很多。目前 {b} → {a}（{l}）。',
+    'ch.v.noisy':'{m} 每天起伏太大：前后各要约 {need}的数字才看得出 30% 的变化，所以不下结论。新客户数、成交率这类次数和比率会快很多。目前 {b} → {a}（{l}），{pt}。',
     'ch.nOf':'{n} 个{s}','ch.nDays':'{n} 天',
     'ch.v.info':'{m} 从 {b} 变成 {a}（{l}）。这个指标不做把握度判断，只能当参考。',
     'ch.v.none':'没有设定目标指标，下面列出每一步的前后对比。编辑这个改动可以选它应该影响的指标（可选多个）。',
@@ -1205,7 +1205,7 @@ const I18N = {
     'c.new':'新指标','c.edit':'编辑指标','c.name':'名称','c.namePh':'例如：每次会议带来的收入','c.num':'分子','c.den':'分母',
     'c.fmt':'格式','c.better':'更好的方向','c.higher':'越高越好','c.lower':'越低越好','c.delete':'删除指标',
     'fmt.num':'数字','fmt.money':'金额','fmt.pct':'百分比','fmt.ratio':'倍数 ×',
-    'u.mo':'个月','u.pt':'点'
+    'u.mo':'个月'
   }
 };
 let LANG = 'en';
@@ -1950,20 +1950,12 @@ function fmtVal(v, fmt, compact) {
   return (neg ? '−' : '') + s;
 }
 /* change vs previous period; returns null when there is nothing meaningful to compare */
-function delta(cur, prev, fmt, better) {
+function delta(cur, prev, better) {
   if (cur == null || prev == null || !fin(cur) || !fin(prev)) return null;
-  let dir, text;
-  if (fmt === 'pct') {
-    const d = (cur - prev) * 100;
-    dir = Math.abs(d) < 0.05 ? 0 : Math.sign(d);
-    text = (d > 0 ? '+' : d < 0 ? '−' : '') + fmtNum(Math.abs(d), 1) + ' ' + t('u.pt');
-  } else {
-    if (prev === 0) return cur === 0 ? { dir: 0, text: '0%', cls: '' } : null;
-    const r = (cur - prev) / Math.abs(prev);
-    dir = Math.abs(r) < 0.0005 ? 0 : Math.sign(r);
-    const p = Math.abs(r * 100);
-    text = (dir > 0 ? '+' : dir < 0 ? '−' : '') + (p > 999 ? '999+' : fmtNum(p, p < 10 ? 1 : 0)) + '%';
-  }
+  // always a relative change in %, rates included: 8% → 10% is +25%
+  if (prev === 0) return cur === 0 ? { dir: 0, text: '0%', cls: '' } : null;
+  const r = (cur - prev) / Math.abs(prev), dir = Math.abs(r) < 0.0005 ? 0 : Math.sign(r), p = Math.abs(r * 100);
+  const text = (dir > 0 ? '+' : dir < 0 ? '−' : '') + (p > 999 ? '999+' : fmtNum(p, p < 10 ? 1 : 0)) + '%';
   const cls = !dir || !better ? '' : (dir > 0) === (better === 'up') ? 'good' : 'bad';
   return { dir, text, cls };
 }
@@ -3168,7 +3160,7 @@ function viewOverview() {
     return `<div class="card kpi press rise" style="--i:${i + 1}" data-open="metric:${k}" role="button" tabindex="0">
       <div class="lb"><i style="background:${col}"></i>${esc(m.name())}</div>
       <div class="v">${numHTML('kpi:' + k, v, m.fmt, true)}</div>
-      <div class="ft">${deltaHTML(delta(v, pv, m.fmt, m.better))}${sparkSVG(hist.map(h => m.calc(h)), col)}</div></div>`;
+      <div class="ft">${deltaHTML(delta(v, pv, m.better))}${sparkSVG(hist.map(h => m.calc(h)), col)}</div></div>`;
   }).join('');
 
   const chips = ['revenue', 'newCust', firstStage(), 'convOverall', 'cac', 'netProfit'].filter(k => MX[k])
@@ -3221,7 +3213,7 @@ function insights(c, pc, p) {
   const I = (kind, text) => out.push(`<div class="ins"><i style="background:color-mix(in srgb,${kind === 'good' ? 'var(--green-t)' : kind === 'bad' ? 'var(--red)' : 'var(--blue)'} 15%,transparent);color:${kind === 'good' ? 'var(--green)' : kind === 'bad' ? 'var(--red)' : 'var(--blue)'}">${icon(kind === 'good' ? 'up' : kind === 'bad' ? 'down' : 'spark', 2.6)}</i><span>${esc(text)}</span></div>`);
   if (pc && pc.n) {
     const moves = ['revenue', 'newCust', 'convOverall', 'cac', 'netProfit'].map(k => {
-      const m = MX[k], v = m.calc(c), pv = m.calc(pc), dl = delta(v, pv, m.fmt, m.better);
+      const m = MX[k], v = m.calc(c), pv = m.calc(pc), dl = delta(v, pv, m.better);
       const mag = v != null && pv ? Math.abs((v - pv) / pv) : 0;
       return { m, dl, mag };
     }).filter(x => x.dl && x.dl.dir && x.mag >= .05).sort((a, b) => b.mag - a.mag).slice(0, 2);
@@ -3358,7 +3350,7 @@ function viewMetrics() {
     const rows = ms.map(m => {
       const v = m.calc(c), pv = pc ? m.calc(pc) : null;
       return `<div class="row tap" role="button" tabindex="0" data-open="metric:${esc(m.key)}"><div class="bd"><div class="t1">${nameHTML(m.key)}</div>${m.formula() ? `<div class="t2">${esc(m.formula())}</div>` : ''}</div>
-        <div class="rt"><div class="rv">${numHTML('mx:' + m.key, v, m.fmt, true)}</div>${deltaHTML(delta(v, pv, m.fmt, m.better))}</div></div>`;
+        <div class="rt"><div class="rv">${numHTML('mx:' + m.key, v, m.fmt, true)}</div>${deltaHTML(delta(v, pv, m.better))}</div></div>`;
     }).join('');
     const add = g === 'custom' ? `<button class="row" data-act="newcustom"><div class="bd"><div class="t1" style="color:var(--blue)">${esc(t('s.addCustom'))}</div></div></button>` : '';
     return `<div class="rise" style="--i:${i++}"><div class="gh">${esc(t('g.' + g))}</div><div class="list">${rows}${add}</div></div>`;
@@ -3372,10 +3364,49 @@ function viewMetrics() {
    interval, and how far the sample is from what's needed to see the smallest lift that matters (MDE). */
 const VCOL = ['var(--text3)', 'var(--blue)', 'var(--purple)', 'var(--orange)', 'var(--teal)', 'var(--pink)'];
 const vcol = i => VCOL[i % VCOL.length];
-function normCdf(x) {
-  const k = 1 / (1 + .2316419 * Math.abs(x)), d = .3989423 * Math.exp(-x * x / 2);
-  const p = d * k * (.3193815 + k * (-.3565638 + k * (1.781478 + k * (-1.821256 + k * 1.330274))));
-  return x > 0 ? 1 - p : p;
+/* ---- probabilities: worked out from the counts themselves, nothing here is a fixed 95% ---- */
+function lnGamma(z) {
+  const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, .001208650973866179, -.000005395239384953];
+  let x = z + 5.5, a = 1.000000000190015;
+  x -= (z + .5) * Math.log(x);
+  for (let i = 0; i < 6; i++) a += c[i] / (z + i + 1);
+  return -x + Math.log(2.5066282746310005 * a / z);
+}
+/* regularized incomplete beta I_x(a, b) (continued fraction) */
+function betaInc(x, a, b) {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  if (x > (a + 1) / (a + b + 2)) return 1 - betaInc(1 - x, b, a);
+  const f0 = 1e-300, nz = v => Math.abs(v) < f0 ? f0 : v;
+  let c = 1, d = 1 / nz(1 - (a + b) * x / (a + 1)), h = d;
+  for (let m = 1; m <= 1000; m++) {
+    let q = m * (b - m) * x / ((a + 2 * m - 1) * (a + 2 * m));
+    d = 1 / nz(1 + q * d); c = nz(1 + q / c); h *= d * c;
+    q = -(a + m) * (a + b + m) * x / ((a + 2 * m) * (a + 2 * m + 1));
+    d = 1 / nz(1 + q * d); c = nz(1 + q / c); const k = d * c; h *= k;
+    if (Math.abs(k - 1) < 1e-10) break;
+  }
+  return h * Math.exp(lnGamma(a + b) - lnGamma(a) - lnGamma(b) + a * Math.log(x) + b * Math.log(1 - x)) / a;
+}
+/* Student's t: chance of a value below t */
+const tCdf = (t, df) => { const p = betaInc(df / (df + t * t), df / 2, .5) / 2; return t > 0 ? 1 - p : p; };
+/* chance that rate i really is the highest of several, each seen as [x out of n]: Beta(1+x, 1+n−x) posteriors, integrated */
+const PROB = new Map();   // results are remembered: the same counts come up on every redraw
+function probTop(list, i) {
+  const key = i + '|' + list.join('|');
+  if (PROB.has(key)) return PROB.get(key);
+  const B = list.map(([x, n]) => { const a = x + 1, b = Math.max(0, n - x) + 1, m = a / (a + b); return { a, b, m, sd: Math.sqrt(m * (1 - m) / (a + b + 1)) }; });
+  const me = B[i], lo = Math.max(0, me.m - 7 * me.sd), hi = Math.min(1, me.m + 7 * me.sd), N = 200, h = (hi - lo) / N;
+  let sum = 0, tot = 0;
+  for (let k = 0; k < N; k++) {
+    const x = lo + (k + .5) * h, w = Math.exp((me.a - 1) * Math.log(x / me.m) + (me.b - 1) * Math.log((1 - x) / (1 - me.m)));
+    tot += w;
+    if (w > 1e-14) sum += w * B.reduce((q, o, j) => j === i ? q : q * betaInc(x, o.a, o.b), 1);
+  }
+  const out = tot ? clamp(sum / tot, 0, 1) : .5;
+  if (PROB.size > 2000) PROB.clear();
+  PROB.set(key, out);
+  return out;
 }
 /* two-proportion z-test; |z| >= 1.96 means the gap is unlikely to be luck (95% confidence) */
 function zScore(x1, n1, x2, n2) {
@@ -3393,22 +3424,23 @@ function propOf(key) {
 }
 const propKeys = () => METRICS.filter(m => propOf(m.key)).map(m => m.key);
 const baseName = pr => pr.a === '_pa' ? stageName(stageById(posStages().a)) : pr.a === '_pr' ? stageName(stageById('replied')) : stageName(stageById(pr.a));
-/* one rate against another: Beta(1+x, 1+n−x) posteriors, normal approximation.
+/* one rate against another: Beta(1+x, 1+n−x) posteriors, exact (the interval uses their spread).
    win = chance the second one is really better (better = lower for metrics where down is good) */
 function compareRates(xc, nc, xv, nv, down) {
   if (!nc || !nv) return null;
   const post = (x, n) => { const a = x + 1, b = n - x + 1, m = a / (a + b); return { m, v: m * (1 - m) / (a + b + 1) }; };
   const C = post(xc, nc), V = post(xv, nv), sd = Math.sqrt(C.v + V.v), rc = xc / nc, rv = xv / nv;
-  let win = sd ? normCdf((V.m - C.m) / sd) : .5;
+  let win = probTop([[xc, nc], [xv, nv]], 1);
   if (down) win = 1 - win;
   return { rc, rv, win, lift: rc ? (rv - rc) / rc : null, lo: rc ? (rv - rc - 1.96 * sd) / rc : null, hi: rc ? (rv - rc + 1.96 * sd) / rc : null };
 }
-/* per-day numbers before vs after (Welch's t with a normal approximation): chance the after days are really better */
+/* per-day numbers before vs after (Welch's t): chance the after days are really better */
 function compareMeans(b, a, down) {
   if (b.length < 2 || a.length < 2) return null;
   const st = x => { const n = x.length, m = x.reduce((s, v) => s + v, 0) / n; return { n, m, v: x.reduce((s, y) => s + (y - m) ** 2, 0) / (n - 1) }; };
   const B = st(b), A = st(a), se = Math.sqrt(B.v / B.n + A.v / A.n);
-  let win = se ? normCdf((A.m - B.m) / se) : A.m === B.m ? .5 : A.m > B.m ? 1 : 0;
+  const df = se ? se ** 4 / ((B.v / B.n) ** 2 / (B.n - 1) + (A.v / A.n) ** 2 / (A.n - 1)) : 0;
+  let win = se ? tCdf((A.m - B.m) / se, df) : A.m === B.m ? .5 : A.m > B.m ? 1 : 0;
   if (down) win = 1 - win;
   return { rc: B.m, rv: A.m, win, lift: B.m ? (A.m - B.m) / B.m : null, lo: B.m ? (A.m - B.m - 1.96 * se) / B.m : null, hi: B.m ? (A.m - B.m + 1.96 * se) / B.m : null };
 }
@@ -3419,7 +3451,9 @@ function sampleNeeded(p1, mde) {
   const z = 1.96 * Math.sqrt(2 * pb * (1 - pb)) + .8416 * Math.sqrt(p1 * (1 - p1) + p2 * (1 - p2));
   return Math.ceil(z * z / (p2 - p1) ** 2);
 }
-const pctTxt = p => p >= .995 ? '>99%' : p <= .005 ? '<1%' : Math.round(p * 100) + '%';
+const pctTxt = p => p > .999 ? '>99.9%' : p < .001 ? '<0.1%' : (p >= .99 || p <= .01 ? (p * 100).toFixed(1) : Math.round(p * 100)) + '%';
+/* a comparison's probability in words, from the likelier side: "72% chance it's better" / "81% chance it's worse" */
+const probTxt = c => t(c.win >= .5 ? 'ch.pUp' : 'ch.pDown', { p: pctTxt(Math.max(c.win, 1 - c.win)) });
 const sgnPct = v => v == null ? '—' : (v >= 0 ? '+' : '−') + fmtNum(Math.abs(v * 100), Math.abs(v) < .1 ? 1 : 0) + '%';
 const testDone = ts => ts.status === 'done';
 /* a test runs from its start (or its first logged number, if earlier) to its end, or today while it's running */
@@ -3529,13 +3563,16 @@ function stepTable(ts, sums) {
     if (order.length >= 2) {
       const i1 = order[0][1], i2 = order[1][1], n1 = sums[i1][row.a], n2 = sums[i2][row.a];
       if (order[0][0] > order[1][0]) best = i1;
-      if (Math.min(n1, n2) < 30) badge = `<span class="tbadge small">${esc(t('tv.small'))}</span>`;
-      else if (best >= 0 && zScore(sums[i1][row.b], n1, sums[i2][row.b], n2) >= 1.96) badge = `<span class="tbadge sig">${esc(t('tv.sig', { v: vs[i1].name }))}</span>`;
-      else badge = `<span class="tbadge">${esc(t('tv.tie'))}</span>`;
+      const few = Math.min(n1, n2) < 30;
+      if (best < 0) badge = `<span class="tbadge${few ? ' small' : ''}">${esc(t(few ? 'tv.small' : 'tv.tie'))}</span>`;
+      else {   // the chance the leading version really is the best of them all on this step
+        const L = order.map(([, i]) => [sums[i][row.b] || 0, sums[i][row.a]]), pb = probTop(L, 0);
+        badge = `<span class="tbadge ${few ? 'small' : pb >= .95 ? 'sig' : ''}">${few ? esc(t('tv.small')) + ' · ' : ''}${esc(t('tv.best', { v: vs[i1].name, p: pctTxt(pb) }))}</span>`;
+      }
     }
     const cells = sums.map((S, i) => `<td class="${i === best ? 'best' : ''}"><div class="num tv">${esc(fmtVal(rates[i], 'pct'))}</div>
       <div class="tsub num">${fmtNum(S[row.b])} / ${fmtNum(S[row.a])}</div><i class="tbar" style="--w:${top && rates[i] != null ? rates[i] / top * 100 : 0}%"></i></td>`).join('');
-    return `<tr><td><div>${esc(MX[row.key] ? MX[row.key].name() : row.key)}</div>${badge}</td>${cells}</tr>`;
+    return `<tr><td><div>${esc(MX[row.key] ? MX[row.key].name() : row.key)}</div></td>${cells}</tr>${badge ? `<tr class="pr"><td colspan="${vs.length + 1}">${badge}</td></tr>` : ''}`;
   }).join('');
   return `<div class="tscroll"><table class="ttable" style="min-width:${112 + vs.length * 84}px">
     <thead><tr><th></th>${vs.map(v => `<th>${esc(v.name)}</th>`).join('')}</tr></thead>
@@ -3650,21 +3687,16 @@ const perDayVal = (mm, v) => fmtVal(v, mm.additive && mm.fmt !== 'money' ? 'num1
 /* before vs after for every step (counts per day, so different lengths compare fairly) */
 function changeTable(ch, w, B, A) {
   const val = (mm, c, days) => { const v = mm.calc(c); return v != null && mm.additive ? v / days : v; };
-  const rel = (b, a) => b > 0 && a != null ? `<span class="chg-rel">${a >= b ? '+' : '−'}${fmtNum(Math.abs((a - b) / b * 100), 0)}%</span>` : '';
   const body = changeRows(ch, B, A).map(r => {
     const mm = MX[r.key], vb = val(mm, B, w.bDays), va = val(mm, A, w.aDays);
-    let badge = '';
-    if (r.a) {
-      const nb = B.S[r.a], na = A.S[r.a];
-      if (Math.min(nb, na) < 30) badge = `<span class="tbadge small">${esc(t('tv.small'))}</span>`;
-      else if (zScore(B.S[r.b], nb, A.S[r.b], na) >= 1.96) badge = (va > vb) === (mm.better !== 'down') ? `<span class="tbadge sig">${esc(t('ch.better'))}</span>` : `<span class="tbadge bad">${esc(t('ch.worse'))}</span>`;
-      else badge = `<span class="tbadge">${esc(t('ch.tie'))}</span>`;
-    }
+    const I = changeImpact(ch, r.key), few = I.cmp && Math.min(I.nb, I.na) < (r.a ? 30 : I.days ? 7 : 10);
+    const badge = !I.cmp ? (r.a ? `<span class="tbadge small">${esc(t('tv.small'))}</span>` : '')
+      : `<span class="tbadge ${I.k === 'better' ? 'sig' : I.k === 'worse' ? 'bad' : few ? 'small' : ''}">${few ? esc(t('tv.small')) + ' · ' : ''}${esc(probTxt(I.cmp))}</span>`;
     const sub = c => r.a ? `<div class="tsub num">${fmtNum(c.S[r.b])} / ${fmtNum(c.S[r.a])}</div>` : '';
     const cell = v => fmtVal(v, mm.additive && mm.fmt !== 'money' ? 'num1' : mm.fmt);   // per-day units go in the label so numbers stay on one line
-    return `<tr><td><div>${esc(mm.name())}${mm.additive ? `<span class="tsub"> ${esc(t('ch.perDay'))}</span>` : ''}</div>${badge}</td>
+    return `<tr><td><div>${esc(mm.name())}${mm.additive ? `<span class="tsub"> ${esc(t('ch.perDay'))}</span>` : ''}</div></td>
       <td><div class="num tv">${esc(cell(vb))}</div>${sub(B)}</td><td><div class="num tv">${esc(cell(va))}</div>${sub(A)}</td>
-      <td>${deltaHTML(delta(va, vb, mm.fmt, mm.better))}${mm.fmt === 'pct' ? rel(vb, va) : ''}</td></tr>`;
+      <td>${deltaHTML(delta(va, vb, mm.better))}</td></tr>${badge ? `<tr class="pr"><td colspan="4">${badge}</td></tr>` : ''}`;
   }).join('');
   return `<div class="small muted" style="margin:0 0 4px">${esc(t('ch.span', { a: w.bDays, b: w.aDays }))}</div>
     <div class="tscroll"><table class="ttable ctable"><thead><tr><th></th><th>${esc(t('ch.before'))}</th><th>${esc(t('ch.after'))}</th><th>${esc(t('ch.change'))}</th></tr></thead>
@@ -3696,8 +3728,8 @@ function changeImpact(ch, key) {
     // a count (new clients, leads…): the volume is how many were counted, each side (Poisson rates per day)
     const xb = m.calc(B) || 0, xa = m.calc(A) || 0;
     I.vb = xb / w.bDays; I.va = xa / w.aDays; I.unit = m.name(); I.days = false; I.nb = Math.round(xb); I.na = Math.round(xa);
-    const pb = { m: (xb + .5) / w.bDays, v: (xb + .5) / w.bDays ** 2 }, pa = { m: (xa + .5) / w.aDays, v: (xa + .5) / w.aDays ** 2 };
-    let win = normCdf((pa.m - pb.m) / Math.sqrt(pb.v + pa.v)); if (down) win = 1 - win;
+    let win = betaInc(w.bDays / (w.aDays + w.bDays), xb + .5, xa + .5);   // Gamma posteriors of the two daily rates, exact
+    if (down) win = 1 - win;
     I.cmp = { rc: I.vb, rv: I.va, win, lift: I.vb ? (I.va - I.vb) / I.vb : null };
     needFor = mde => Math.max(10, Math.ceil(Z * Z * (2 + mde) / (mde * mde)));
   } else if (m.additive) {
@@ -3726,7 +3758,7 @@ function changeVerdict(I) {
   if (I.k === 'nobefore') return t('ch.noBefore');
   if (I.k === 'noafter') return t('ch.noAfter');
   if (I.k === 'none') return t('ch.v.none');
-  const p = { m: I.m.name(), b: impVal(I, I.vb), a: impVal(I, I.va), l: impLift(I), p: I.cmp ? pctTxt(I.k === 'worse' ? 1 - I.cmp.win : I.cmp.win) : '', d: I.w.aDays };
+  const p = { m: I.m.name(), b: impVal(I, I.vb), a: impVal(I, I.va), l: impLift(I) || '—', p: I.cmp ? pctTxt(Math.max(I.cmp.win, 1 - I.cmp.win)) : '', pt: I.cmp ? probTxt(I.cmp) : '', d: I.w.aDays };
   const u = n => t(I.days ? 'ch.nDays' : 'ch.nOf', { n: fmtNum(n), s: I.unit });
   if (I.na != null) Object.assign(p, { na: u(I.na), nb: u(I.nb), need: u(I.need), left: u(I.left) });
   if (I.k === 'wait') return t(I.lead ? 'ch.v.lead' + (I.lead === 'up' ? 'Up' : 'Down') : 'ch.v.wait', p);
@@ -3739,7 +3771,13 @@ function changeOverall(Is) {
   for (const k of ['worse', 'better', 'wait', 'flat', 'noisy', 'info']) if (ks.includes(k)) return k;
   return ks[0] || 'none';
 }
-const kChip = (k, I) => ['better', 'worse', 'flat', 'wait', 'noisy'].includes(k) ? `<span class="tbadge ${k === 'better' ? 'sig' : k === 'worse' ? 'bad' : k === 'wait' ? 'small' : ''}">${esc(t('ch.k.' + k))}${I && k === 'wait' && I.prog != null ? ' · ' + esc(t('ch.prog', { p: Math.max(1, Math.floor(I.prog * 100)) + '%' })) : ''}</span>` : '';
+function kChip(k, I) {
+  if (!['better', 'worse', 'flat', 'wait', 'noisy'].includes(k)) return '';
+  const c = I && I.cmp, bits = [];
+  if (k === 'wait') { bits.push(c ? probTxt(c) : t('ch.k.wait')); if (I && I.prog != null) bits.push(t('ch.prog', { p: Math.max(1, Math.floor(I.prog * 100)) + '%' })); }
+  else { bits.push(t('ch.k.' + k)); if (c && k !== 'flat') bits.push(k === 'noisy' ? probTxt(c) : pctTxt(Math.max(c.win, 1 - c.win))); }
+  return `<span class="tbadge ${k === 'better' ? 'sig' : k === 'worse' ? 'bad' : k === 'wait' ? 'small' : ''}">${esc(bits.join(' · '))}</span>`;
+}
 function changeImpacts(ch) {
   const ks = chMetrics(ch);
   return ks.length ? ks.map(k => changeImpact(ch, k)) : [changeImpact(ch, null)];
@@ -4300,7 +4338,7 @@ function openMetric(key) {
   HZQ.slots.delete('sheet');   // a new rule each time a metric is opened
   const winNote = m.unit && c.U !== c ? `<div class="hint">${icon('info')}<span>${esc(t('mv.window', { a: fmtDay(c.U.from, { month: 'short', day: 'numeric', year: 'numeric' }), b: fmtDay(c.U.to, { month: 'short', day: 'numeric', year: 'numeric' }) }))}</span></div>` : '';
   const body = `<div class="bigval"><div class="small muted">${esc(periodLabel(r))}</div>
-      <div class="v" style="color:${colorOf(key)}">${numHTML('sheet:' + key, v, m.fmt)}</div>${deltaHTML(delta(v, pv, m.fmt, m.better))}
+      <div class="v" style="color:${colorOf(key)}">${numHTML('sheet:' + key, v, m.fmt)}</div>${deltaHTML(delta(v, pv, m.better))}
       ${p ? `<div class="small muted" style="margin-top:6px">${esc(vsLabel(p))}: ${esc(fmtVal(pv, m.fmt))}</div>` : ''}</div>
     <div class="card" style="margin-top:14px;padding-top:62px"><div data-chart></div></div>
     ${key === 'cashPct' ? dealsHTML(r.from, r.to) : REV_VIEW[key] ? costBreakdownHTML(r.from, r.to, REV_VIEW[key], 'r') : ''}
