@@ -302,7 +302,9 @@ svg{display:block}
 
 /* funnel */
 .fn{display:flex;flex-direction:column}
-.fn-row{padding:6px 0}
+.fn-row{padding:6px 0;cursor:pointer;border-radius:8px;transition:opacity .15s}
+.fn-row:active{opacity:.6}
+.fn-top .cv{display:inline-block;width:6px;height:11px;margin-left:7px;color:var(--text3)}
 .fn-top{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;margin-bottom:6px}
 .fn-top b{font-weight:600}
 .fn-track{height:10px;border-radius:6px;background:var(--fill2);overflow:hidden}
@@ -705,7 +707,8 @@ const I18N = {
     'e.costF':'Give each cost a name and an amount, so later you can see exactly where the money went. Each category’s total is added up for you.',
     'cb.title':'Where it went','cb.unnamed':'No name','cb.times':'{n}×','cb.empty':'No costs logged in this period.','cb.share':'{p} of the total',
     'e.revName':'Client name','e.revAdd':'Add a payment','e.revItems':'Revenue items',
-    'e.revF':'Log each payment with the client’s name, so later you can see who paid, how many times and when. Each category’s total is added up for you.',
+    'wc.title':'Clients won','wc.empty':'No clients won in this period.','wc.unpaid':'nothing paid yet','wc.add':'Add the client’s name','wc.gap':'{n} without a name','wc.foot':'{a} won, {b} without a name. The + in Quick log only counts; tap a day to type who it was.',
+    'e.revF':'Log each payment with the client’s name (leave the amount empty if a new client hasn’t paid yet), so later you can see who paid, how many times and when. Each category’s total is added up for you.',
     'rb.title':'Who it came from','rb.unnamed':'No client name','rb.empty':'No revenue logged in this period.',
 
     'mv.title':'Metrics','mv.formula':'Formula','mv.calc':'This period','mv.hist':'History','mv.na':'Not enough data',
@@ -1015,7 +1018,8 @@ const I18N = {
     'e.costF':'每笔成本写上名称和金额，以后就能查到钱具体花在哪里。每个类别的合计会自动算好。',
     'cb.title':'花在哪里','cb.unnamed':'未命名','cb.times':'{n} 笔','cb.empty':'这段时间没有记录成本。','cb.share':'占 {p}',
     'e.revName':'客户名称','e.revAdd':'添加一笔收入','e.revItems':'收入明细',
-    'e.revF':'每笔收入写上客户名称和金额，以后就能查到是谁付的、付了几次、什么时候付的。每个类别的合计会自动算好。',
+    'wc.title':'成交的客户','wc.empty':'这段时间没有成交。','wc.unpaid':'还没付款','wc.add':'补上客户名字','wc.gap':'{n} 个没写名字','wc.foot':'共成交 {a} 个，{b} 个没写名字。快速记录的 + 只记数量，点那一天就能补上是谁。',
+    'e.revF':'每笔收入写上客户名称和金额（新客户还没付款就先留空金额），以后就能查到是谁付的、付了几次、什么时候付的。每个类别的合计会自动算好。',
     'rb.title':'收入来自谁','rb.unnamed':'未填客户','rb.empty':'这段时间没有记录收入。',
 
     'mv.title':'指标','mv.formula':'公式','mv.calc':'本期计算','mv.hist':'历史走势','mv.na':'数据不足',
@@ -1263,8 +1267,8 @@ const round2 = n => Math.round(n * 100) / 100;
 function cleanItems(list, cats) {
   const out = [];
   if (Array.isArray(list)) for (const x of list) {
-    const a = round2(+(x && x.a));
-    if (!x || !cats.includes(x.k) || !(a > 0) || !isFinite(a)) continue;
+    const a = round2(+(x && x.a) || 0);
+    if (!x || !cats.includes(x.k) || !isFinite(a) || !(a > 0 || (a === 0 && x.k === 'revNew' && String(x.n || '').trim()))) continue;   // amount 0: a won client who hasn't paid yet
     const pc = Math.round(+x.p * 1e4) / 1e4;   // % of the deal paid up front, new-client payments only; missing = paid in full
     out.push({ k: x.k, n: String(x.n || '').replace(/\s+/g, ' ').trim().slice(0, 60), a, ...(x.k === 'revNew' && pc > 0 && pc < 100 ? { p: pc } : {}) });
   }
@@ -1272,7 +1276,7 @@ function cleanItems(list, cats) {
 }
 const DEFAULT_STAGES = ['leads', 'contacted', 'opened', 'replied', 'meeting', 'proposal', 'won'];
 const CH_MS = 20;   // most metrics one change can aim at
-const DATA_FV = 14;   // data format version; the server refuses pushes from pages that write an older one (3: positive replies, 4: referrals, 5: negative replies, 6: industries, 7: named cost items, 8: named revenue items, 9: change log, units sold, contract value sold, 10: % paid up front per new-client payment, 11: A/B test hypothesis / metric / status, change types, 12: several metrics per change, 13: industries merged into one business, 14: up to 20 metrics per change)
+const DATA_FV = 15;   // data format version; the server refuses pushes from pages that write an older one (3: positive replies, 4: referrals, 5: negative replies, 6: industries, 7: named cost items, 8: named revenue items, 9: change log, units sold, contract value sold, 10: % paid up front per new-client payment, 11: A/B test hypothesis / metric / status, change types, 12: several metrics per change, 13: industries merged into one business, 14: up to 20 metrics per change, 15: a won client's name without a payment)
 /* positive ("pos"), referral ("ref": "talk to our manager") and negative ("neg") replies are logged as
    parts of the "replied" stage; whatever is left over is unclassified */
 const POS = 'pos', REF = 'ref', NEG = 'neg', SPLIT = [POS, REF, NEG];
@@ -1553,9 +1557,36 @@ function itemLines(from, to, cats, g = 'c') {
   for (const e of mainEntries()) {
     if (e.date < from) continue;
     if (e.date > to) break;
-    for (const it of itemsOf(e, g)) if (cats.includes(it.k)) out.push({ ...it, date: e.date, key: entryKey(e) });
+    for (const it of itemsOf(e, g)) if (cats.includes(it.k) && it.a > 0) out.push({ ...it, date: e.date, key: entryKey(e) });
   }
   return out.reverse();
+}
+/* who was won in a period: the names on that day's new-client payments, plus the days where more clients
+   were won than named. A later instalment doesn't make someone a new client again; a name logged on
+   another day than the win still counts for it */
+function wonClients(from, to) {
+  const won = wonStage(), seen = new Set(), clients = new Map(), gaps = [];
+  let total = 0, short = 0, extra = 0;
+  for (const e of mainEntries()) {
+    if (e.date > to) break;
+    const w = e.v[won] || 0, day = new Set(), inside = e.date >= from;
+    const pays = itemsOf(e, 'r').filter(x => x.k === 'revNew'), id = x => x.n.toLowerCase();
+    for (const x of pays) if (x.n && !seen.has(id(x))) day.add(id(x));
+    // a known name on a day with a win nobody else explains: the same client bought again
+    if (pays.every(x => x.n)) for (const x of pays) if (day.size < w) day.add(id(x));
+    for (const x of pays) if (x.n) seen.add(id(x));
+    if (inside) for (const x of pays) {
+      if (!x.n || !(day.has(id(x)) || clients.has(id(x)))) continue;
+      const c = clients.get(id(x)) || { n: x.n, date: e.date, key: entryKey(e), sum: 0 };
+      c.sum = round2(c.sum + x.a); clients.set(id(x), c);
+    }
+    if (!inside) continue;
+    total += w;
+    if (w > day.size) { gaps.push({ date: e.date, key: entryKey(e), n: w - day.size }); short += w - day.size; }
+    else extra += day.size - w;
+  }
+  const missing = Math.max(0, short - extra);
+  return { total, missing, clients: [...clients.values()].reverse(), gaps: missing ? gaps.reverse() : [] };
 }
 /* names already used, newest wins: suggestions while typing, and a known name brings its category along */
 function knownItems(g = 'c') {
@@ -3263,7 +3294,7 @@ function viewOverview() {
     const hue = ['var(--blue)', 'var(--indigo)', 'var(--purple)', 'var(--pink)', 'var(--orange)', 'var(--green)'];
     const col = i === DB.stages.length - 1 ? 'var(--green)' : hue[Math.min(i, hue.length - 2)];
     const split = s.id === 'replied' && MX.posRate ? replySplit(c, col) : null;
-    return `${conv}<div class="fn-row"><div class="fn-top"><span>${esc(stageName(s))}</span><b>${numHTML('fn:' + s.id, n, 'num')}</b></div>
+    return `${conv}<div class="fn-row" data-open="metric:${esc(s.id)}" role="button" tabindex="0"><div class="fn-top"><span>${esc(stageName(s))}<svg class="cv" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 1l6 6-6 6"/></svg></span><b>${numHTML('fn:' + s.id, n, 'num')}</b></div>
       <div class="fn-track"><div class="fn-fill${split && split.bar ? ' seg' : ''}" data-bar="fn:${esc(s.id)}" data-v="${n / maxStage * 100}" style="background:${split && split.bar ? 'none' : col}">${split ? split.bar : ''}</div></div>${split ? split.legend : ''}</div>`;
   }).join('');
 
@@ -3416,7 +3447,7 @@ function setQuick(stageId, value, date = UI.quick, qv = curQv()) {
   const n = Math.max(0, Math.round(value));
   if (n) e.v[stageId] = n; else delete e.v[stageId];
   fixPos(e.v, stageId);
-  if (!Object.keys(e.v).length && !e.note) DB.entries.splice(DB.entries.indexOf(e), 1);
+  if (!Object.keys(e.v).length && !e.note && !(e.ri || []).length) DB.entries.splice(DB.entries.indexOf(e), 1);
   commit();
   // fixPos may have moved the other counters of the replied / positive / referral group
   for (const k of ['replied', ...SPLIT]) { const el = k !== stageId && $(`[data-qv="${k}"]`); if (el) el.value = fmtNum(e.v[k] || 0); }
@@ -4228,7 +4259,7 @@ const chevSVG = '<svg class="cv" viewBox="0 0 8 14" fill="none" stroke="currentC
 function unitFor(fmt) { return fmt === 'money' ? (DB.settings.currency || '$') : fmt === 'pct' ? '%' : fmt === 'ratio' ? '×' : fmt === 'months' ? t('u.mo') : ''; }
 
 /* ---- entry form ---- */
-function openEntry(key) {
+function openEntry(key, names) {
   if (needInd()) return;
   const [kd, kt] = String(key || '').split('|');
   const d0 = kd || today(), v0 = kt || '';
@@ -4261,6 +4292,11 @@ function openEntry(key) {
     inputs.forEach(i => { i.value = e && e.v[i.dataset.f] ? e.v[i.dataset.f] : ''; }); $('[data-note]', sb).value = e ? e.note : '';
     eds.r.load(e); eds.c.load(e);
   };
+  if (names) requestAnimationFrame(() => {   // opened to fill in who was won: go to the client rows, ready to type
+    if (!eds.r.items().some(x => x.k === 'revNew' && !x.n)) eds.r.add();
+    const i = eds.r.items().findIndex(x => x.k === 'revNew' && !x.n), inp = $(`[data-items="r"] [data-cn="${i}"]`, sb);
+    if (inp) { inp.scrollIntoView({ block: 'center' }); inp.focus({ preventScroll: true }); }
+  });
   // an entry is identified by day + test variant; switching either loads that entry if it exists
   const keyNow = () => [$('[data-date]', sb).value || d0, $('[data-var]', sb) ? $('[data-var]', sb).value : v0];
   const onKey = () => {
@@ -4281,8 +4317,8 @@ function openEntry(key) {
   $('[data-del]', sb).addEventListener('click', () => {
     const e = target || orig; if (!e) return;
     const idx = DB.entries.indexOf(e); if (idx < 0) return;
-    DB.entries.splice(idx, 1); commit(); sh.close(); render();
-    toast(t('e.deleted'), { label: t('undo'), fn: () => { DB.entries.push(e); commit(); render(); } });
+    DB.entries.splice(idx, 1); commit(); sh.close(); render(); redrawLists();
+    toast(t('e.deleted'), { label: t('undo'), fn: () => { DB.entries.push(e); commit(); render(); redrawLists(); } });
   });
   function saveEntry(api) {
     const [nd, nv] = keyNow();
@@ -4302,11 +4338,11 @@ function openEntry(key) {
     const note = $('[data-note]', sb).value.trim();
     const hit = findEntry(nd, nv);
     if (orig && orig !== hit) DB.entries.splice(DB.entries.indexOf(orig), 1);   // moved to another day or variant
-    if (!Object.keys(v).length && !note) { if (hit) DB.entries.splice(DB.entries.indexOf(hit), 1); }
+    if (!Object.keys(v).length && !note && !lists.ri) { if (hit) DB.entries.splice(DB.entries.indexOf(hit), 1); }
     else if (hit) { hit.v = v; hit.note = note; delete hit.ci; delete hit.ri; Object.assign(hit, lists); }
     else DB.entries.push({ id: uid(), date: nd, v, note, ...(nv ? { t: nv } : {}), ...lists });
     commit(); api.close(); haptic();
-    render();
+    render(); redrawLists();
     savedToast('vks');
   }
 }
@@ -4363,7 +4399,7 @@ function itemEditor(sb, g, e0) {
       $(`[data-cn="${items.length - 1}"]`, cl).focus();
     }
   });
-  return { items: () => items, load(e) { items = itemsOf(e, g); draw(); } };
+  return { items: () => items, add() { items.push({ k: G.cats[0], n: '', a: 0 }); draw(); }, load(e) { items = itemsOf(e, g); draw(); } };
 }
 
 /* ---- where the money went / who it came from: one row per name for a period; a name paid more than once opens to its dated lines ---- */
@@ -4407,6 +4443,26 @@ function dealsHTML(from, to) {
     <div class="gf">${esc(t('cd.foot', { n: fmtNum(lines.length), p: fmtVal(avg / 100, 'pct') }))}</div>`;
 }
 
+/* every client won in the period, by name; days with an unnamed win open that day's entry at the client rows */
+function wonHTML(from, to) {
+  const R = wonClients(from, to), head = `<div class="gh">${esc(t('wc.title'))}</div>`;
+  if (!R.clients.length && !R.gaps.length) return head + `<div class="list"><div class="row"><div class="bd"><div class="t2">${esc(t('wc.empty'))}</div></div></div></div>`;
+  return head + `<div class="list">${R.clients.slice(0, 200).map(c => `<button class="row" data-open="entry:${esc(c.key)}"><div class="bd"><div class="t1">${esc(c.n)}</div>
+      <div class="t2">${esc(fmtDayLong(c.date))}${c.sum ? '' : ' · ' + esc(t('wc.unpaid'))}</div></div>${c.sum ? `<div class="rv num">${esc(fmtVal(c.sum, 'money'))}</div>` : ''}${chevSVG}</button>`).join('')}${R.gaps.slice(0, 60).map(g => `<button class="row" data-open="name:${esc(g.key)}"><div class="bd"><div class="t1" style="color:var(--blue)">${esc(t('wc.add'))}</div>
+      <div class="t2">${esc(fmtDayLong(g.date))} · ${esc(t('wc.gap', { n: fmtNum(g.n) }))}</div></div>${chevSVG}</button>`).join('')}</div>
+    ${R.missing ? `<div class="gf">${esc(t('wc.foot', { a: fmtNum(R.total), b: fmtNum(R.missing) }))}</div>` : ''}`;
+}
+
+/* the name lists inside a metric sheet; drawn again after an entry opened from them is saved */
+const isWonKey = key => [wonStage(), 'newCust', 'conv:' + wonStage(), 'convOverall'].includes(key);
+function metricLists(key) {
+  const r = curRange();
+  return (isWonKey(key) ? wonHTML(r.from, r.to) : '')
+    + (key === 'cashPct' ? dealsHTML(r.from, r.to) : REV_VIEW[key] ? costBreakdownHTML(r.from, r.to, REV_VIEW[key], 'r') : '')
+    + (COST_VIEW[key] ? costBreakdownHTML(r.from, r.to, COST_VIEW[key]) : '');
+}
+const redrawLists = () => $$('[data-lists]').forEach(el => { el.innerHTML = metricLists(el.dataset.lists); });
+
 /* ---- metric detail ---- */
 /* a "numbers used" row that is itself a metric (gross margin inside LTGP, delivery cost inside gross profit…) opens that metric */
 function partKey(label, self) {
@@ -4426,12 +4482,13 @@ function openMetric(key) {
     active: 'r', arpa: 'r', churnRate: 'r', ltv: 'r', ltgp: 'r', maxCust: 'r', maxRev: 'r', headroom: 'r', newCust: 's', convOverall: 'so', actions: 'v' })[key] || 'vk';
   HZQ.slots.delete('sheet');   // a new rule each time a metric is opened
   const winNote = m.unit && c.U !== c ? `<div class="hint">${icon('info')}<span>${esc(t('mv.window', { a: fmtDay(c.U.from, { month: 'short', day: 'numeric', year: 'numeric' }), b: fmtDay(c.U.to, { month: 'short', day: 'numeric', year: 'numeric' }) }))}</span></div>` : '';
+  const lists = `<div data-lists="${esc(key)}">${metricLists(key)}</div>`;   // who was won comes first, the other lists under the chart
   const body = `<div class="bigval"><div class="small muted">${esc(periodLabel(r))}</div>
       <div class="v" style="color:${colorOf(key)}">${numHTML('sheet:' + key, v, m.fmt)}</div>${deltaHTML(delta(v, pv, m.better))}
       ${p ? `<div class="small muted" style="margin-top:6px">${esc(vsLabel(p))}: ${esc(fmtVal(pv, m.fmt))}</div>` : ''}</div>
+    ${isWonKey(key) ? lists : ''}
     <div class="card" style="margin-top:14px;padding-top:62px"><div data-chart></div></div>
-    ${key === 'cashPct' ? dealsHTML(r.from, r.to) : REV_VIEW[key] ? costBreakdownHTML(r.from, r.to, REV_VIEW[key], 'r') : ''}
-    ${COST_VIEW[key] ? costBreakdownHTML(r.from, r.to, COST_VIEW[key]) : ''}
+    ${isWonKey(key) ? '' : lists}
     ${take ? `<div style="margin-top:16px">${coachHTML(take, { size: 44 })}</div>` : ''}
     ${hzOn() ? quoteCardHTML('sheet', qTopics, { style: 'margin-top:14px' }) : ''}
     ${m.formula() ? `<div class="gh">${esc(t('mv.formula'))}</div><div class="formula">${esc(m.name())} = ${esc(m.formula())}</div>` : ''}
@@ -5086,6 +5143,7 @@ document.addEventListener('click', async e => {
     const [kind, ...rest] = open.dataset.open.split(':'), id = rest.join(':');
     if (kind === 'metric') openMetric(id);
     else if (kind === 'entry') openEntry(id);
+    else if (kind === 'name') openEntry(id, true);
     else if (kind === 'goal') openGoal(id);
     else if (kind === 'custom') openCustom(id);
     else if (kind === 'test') openTestView(id);
